@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Assegnazione docenti alle classi</title>
+
+<style>
+body{
+font-family:Arial;
+text-align:center;
+background:#eef2f7;
+}
+
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 0 20px rgba(0,0,0,0.25);
+z-index:1000;
+max-width:420px;
+line-height:1.5;
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+z-index:999;
+}
+
+table{
+margin:25px auto;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid black;
+width:130px;
+height:72px;
+padding:0;
+}
+
+.box{
+width:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:14px;
+border-bottom:1px solid black;
+flex-wrap:wrap;
+}
+td .box:last-child{border-bottom:none;}
+
+.verde{background:#93c47d;}
+.arancio{background:#ffb347;}
+.giallo{background:#ffe066;}
+
+.nome{
+padding:2px 6px;
+border-radius:6px;
+display:inline-block;
+margin:1px;
+}
+
+.hl-white{background:#ffffff;}
+.hl-purple{background:#c77dff;color:white;}
+.hl-blue{background:#4dabf7;color:white;}
+
+button{
+padding:8px 18px;
+margin:5px;
+font-size:15px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Assegnazione docenti alle classi</h2>
+
+<select id="anno"></select>
+<br><br>
+<button onclick="carica()">Conferma</button>
+<button onclick="history.back()">← Pagina precedente</button>
+
+<table id="tab">
+<tr>
+<th></th>
+<th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+</tr>
+</table>
+
+<script>
+
+/* MENU ANNI */
+let select=document.getElementById("anno");
+for(let a=2025;a>=1923;a--){
+let opt=document.createElement("option");
+let short1=(a+"").slice(2);
+let short2=((a+1)+"").slice(2);
+let prefisso=(a>=1900 && a<=1999)?"9":"";
+opt.value=prefisso+short1+short2;
+opt.textContent=a+"/"+(a+1);
+select.appendChild(opt);
+}
+
+
+/* ================= DATI ================= */
+let DATI=[
+["1516","Buscarinu M.","L","1","B"],
+["1516","Buscarinu M.","G","1","C"],
+["1516","Buscarinu M.","G","1","E"],
+["1516","Buscarinu M.","G","2","E"],
+["1516","Cadeddu M.F.","IL","5","D"],
+["1516","Cadeddu M.F.","I","4","D"],
+["1516","Cadeddu M.F.","L","3","B"],
+["1516","Cadeddu M.F.","G","1","B"],
+["1516","Canu A.","IL","5","A"],
+["1516","Canu A.","IL","4","A"],
+["1516","Canu A.","I","3","A"],
+["1516","Cossu G.","I","1","F"],
+["1516","Cossu G.","G","2","F"],
+["1516","Cossu G.","G","2","C"],
+["1516","Cossu G.","LG","2","B"],
+["1516","Derudas R.","IL","5","B"],
+["1516","Derudas R.","I","3","B"],
+["1516","Derudas R.","L","4","C"],
+["1516","Derudas R.","L","4","D"],
+["1516","Giannino R.","IL","5","F"],
+["1516","Giannino R.","I","4","F"],
+["1516","Giannino R.","I","3","F"],
+["1516","Giannino R.","G","1","F"],
+["1617","Giannino R.","I","5","f"],
+["1617","Giannino R.","I","4","f"],
+["1617","Giannino R.","I","3","f"],
+["1617","Giannino R.","G","2","f"],
+["1617","Giannino R.","G","2","c"],
+["1516","Giua M.E.","IL","1","A"],
+["1516","Giua M.E.","LG","2","A"],
+["1516","Giua M.E.","I","1","B"],
+["1516","Meazza G.","IL","5","C"],
+["1516","Meazza G.","IL","3","C"],
+["1516","Meazza G.","I","4","C"],
+["1516","Meloni L.","I","3","D"],
+["1516","Meloni L.","IG","2","D"],
+["1516","Meloni L.","IG","1","D"],
+["1617","Meloni L.","I","4","d"],
+["1617","Meloni L.","I","3","d"],
+["1617","Meloni L.","IG","2","d"],
+["1617","Meloni L.","G","1","d"],
+["2526","Meloni L.","IL","1","d"],
+["2526","Meloni L.","IG","1","e"],
+["1516","Pintus S.","I","5","G"],
+["1516","Pintus S.","IS","4","E"],
+["1516","Pintus S.","I","3","E"],
+["1516","Pintus S.","I","2","E"],
+["1516","Sechi I.","I","2","A"],
+["1516","Sechi I.","IL","1","C"],
+["1516","Sechi I.","IG","1","G"],
+["1516","Seu C.","I","2","F"],
+["1516","Seu C.","I","1","E"],
+["1516","Seu C.","L","3","D"],
+["1516","Seu C.","L","2","D"],
+["1516","Seu C.","L","1","D"],
+["1516","Signoretta M.","IL","2","C"],
+["1516","Signoretta M.","I","2","B"],
+["1516","Signoretta M.","L","3","A"],
+["1516","Signoretta M.","G","1","A"],
+["2425","Biddau","LG","2","A"],
+["2425","Canu A.","I","2","A"],
+["2425","Meloni A.","IL","1","A"],
+["2425","Congiu G.","G","1","A"],
+["2425","Canu A.","IL","5","A"],
+["2425","Canu A.","IL","3","A"],
+["2425","Dessole C.","IL","4","A"],
+["2425","Sanna M.","IL","5","B"],
+["2425","Farina P.","G","1","B"],
+["2425","Pilotto C.","IL","1","B"],
+["2425","Ticca M.","G","2","B"],
+["2425","Derudas R.","IL","2","B"],
+["2425","Derudas R.","IL","3","B"],
+["2425","Alba E.","I","4","B"],
+["2425","Sanna M.","L","4","B"],
+["2425","Signoretta M.","IL","1","C"],
+["2425","Congiu G.","G","1","C"],
+["2425","Pinna M.","G","2","C"],
+["2425","Signoretta M.","IL","2","C"],
+["2425","Signoretta M.","L","3","C"],
+["2425","Pinna M.","I","3","C"],
+["2425","Pinna M.","IL","5","C"],
+["2425","Scanu E.","G","2","D"],
+["2425","Dessole C.","I","1","D"],
+["2425","Nuvoli M.L.","LG","1","D"],
+["2425","Nuvoli M.L.","IL","2","D"],
+["2425","Meazza G.","IL","3","D"],
+["2425","Meazza G.","IL","5","D"],
+["2425","Meazza G.","I","4","D"],
+["2425","Scanu E.","L","4","D"],
+["2425","Derudas R.","I","5","E"],
+["2425","Ticca M.","G","1","E"],
+["2425","Congiu G.","I","1","E"],
+["2425","Ticca M.","G","2","E"],
+["2425","Scanu E.","I","2","E"],
+["2425","Cau S.","I","3","E"],
+["2425","Lambroni A.","I","4","E"],
+["2425","Lambroni A.","I","5","F"],
+["2425","Sanna A.","G","2","F"],
+["2425","Cau S.","I","1","F"],
+["2425","Farina P.","G","1","F"],
+["2425","Cau S.","I","2","F"],
+["2425","Sanna A.","I","3","F"],
+["2425","Lambroni A.","I","4","F"],
+["2425","Meloni A.","IG","2","G"],
+["2425","Sanna A.","I","1","G"],
+["2425","Pinna M.","G","1","G"],
+["2425","Alba E.","I","5","G"],
+["2425","Sanna A.","I","3","G"],
+["2425","Salis F.","I","4","G"],
+["2425","Farina P.","I","1","H"],
+["2425","Congiu G.","G","1","H"],
+["2425","Farina P.","IG","2","H"],
+["2425","Lambroni A.","I","3","H"],
+["2425","Sanna M.","I","4","H"],
+["2425","Sanna M.","I","5","H"],
+["2425","Buscarinu M.","IL","1","I"],
+["2425","Ticca M.","G","1","I"],
+["2425","Ticca M.","G","2","I"],
+["2425","Salis F.","IL","2","I"],
+["2425","Buscarinu M.","L","3","I"],
+["2425","Seu C.","I","3","I"],
+["2425","Seu C.","IL","4","I"],
+["2425","Alba E.","IL","5","I"],
+["2425","Scanu M.C.","I","2","L"],
+["2425","Scanu M.C.","I","3","L"],
+["2425","Pilotto C.","I","4","L"],
+["2425","Scanu E.","IL","1","M"],
+["2425","Biddau","G","1","M"],
+["2425","Salis F.","IL","2","M"],
+["2425","Seu C.","G","2","M"],
+["2425","Cau S.","I","4","M"],
+["2425","Seu C.","L","4","M"],
+["2425","Buscarinu M.","I","3","N"],
+["2425","Dessole C.","I","4","N"],
+["2425","Nuvoli M.L.","I","4","P"],
+["2526","Soro L.","LG","1","A"],
+["2526","Canu A.","I","1","A"],
+["2526","Meloni A.","IL","2","A"],
+["2526","Manconi A.","G","2","A"],
+["2526","Canu A.","IL","3","A"],
+["2526","Canu A.","IL","4","A"],
+["2526","Dessole C.","IL","5","A"],
+["2526","Sanna M.","IL","1","B"],
+["2526","Alba E.","G","1","B"],
+["2526","Pilotto C.","IL","2","B"],
+["2526","Ticca M.","G","2","B"],
+["2526","Derudas R.","IL","3","B"],
+["2526","Derudas R.","IL","4","B"],
+["2526","Alba E.","I","5","B"],
+["2526","Sanna M.","L","5","B"],
+["2526","Derudas R.","I","1","C"],
+["2526","Pinna M.","LG","1","C"],
+["2526","Signoretta M.","IL","2","C"],
+["2526","Pinna M.","G","2","C"],
+["2526","Signoretta M.","IL","3","C"],
+["2526","Pinna M.","I","4","C"],
+["2526","Signoretta M.","L","4","C"],
+["2526","Scanu E.","G","1","D"],
+["2526","Dessole C.","I","2","D"],
+["2526","Nuvoli M.L.","LG","2","D"],
+["2526","Nuvoli M.L.","IL","3","D"],
+["2526","Meazza G.","IL","4","D"],
+["2526","Meazza G.","I","5","D"],
+["2526","Scanu E.","L","5","D"],
+["2526","Lambroni A.","I","2","E"],
+["2526","Ticca M.","G","2","E"],
+["2526","Scanu E.","I","3","E"],
+["2526","Cau S.","I","4","E"],
+["2526","Lambroni A.","I","5","E"],
+["2526","Manconi A.","I","1","F"],
+["2526","Ticca M.","G","1","F"],
+["2526","Cau S.","I","2","F"],
+["2526","Meloni A.","G","2","F"],
+["2526","Cau S.","I","3","F"],
+["2526","Sanna A.","I","4","F"],
+["2526","Lambroni A.","I","5","F"],
+["2526","Meloni A.","IG","1","G"],
+["2526","Sanna A.","I","2","G"],
+["2526","Pinna M.","G","2","G"],
+["2526","Meazza G.","I","3","G"],
+["2526","Sanna A.","I","4","G"],
+["2526","Salis F.","I","5","G"],
+["2526","Buscarinu M.","IG","1","H"],
+["2526","Sanna M.","I","2","H"],
+["2526","Ticca M.","G","2","H"],
+["2526","Sanna A.","I","3","H"],
+["2526","Lambroni A.","I","4","H"],
+["2526","Sanna M.","I","5","H"],
+["2526","Buscarinu M.","IL","2","I"],
+["2526","Ticca M.","G","2","I"],
+["2526","Salis F.","IL","3","I"],
+["2526","Seu C.","IL","4","I"],
+["2526","Seu C.","IL","5","I"],
+["2526","Soro L.","I","3","L"],
+["2526","Soro L.","I","4","L"],
+["2526","Pilotto C.","I","5","L"],
+["2526","Alba E.","IL","1","M"],
+["2526","Soro L.","G","1","M"],
+["2526","Scanu E.","IL","2","M"],
+["2526","Dessole C.","G","2","M"],
+["2526","Salis F.","IL","3","M"],
+["2526","Cau S.","I","5","M"],
+["2526","Seu C.","L","5","M"],
+["2526","Alba E.","I","4","N"],
+["2526","Dessole C.","I","5","N"],
+["2526","Nuvoli M.L.","I","5","P"],
+["2324","Beccari P.","IL","1","A"],
+["2324","Amadu R.","G","1","H"],
+["2324","Amadu R.","G","1","A"],
+["2324","Canu A.","IL","2","A"],
+["2324","Beccari P.","G","2","A"],
+["2324","Dessole C.","IL","3","A"],
+["2324","Canu A.","L","4","A"],
+["2324","Beccari P.","I","4","A"],
+["2324","Canu A.","IL","5","A"],
+["2324","Derudas R.","IL","1","B"],
+["2324","Ticca M.","G","1","B"],
+["2324","Derudas R.","IL","2","B"],
+["2324","Farina P.","G","2","B"],
+["2324","Pilotto C.","IL","5","B"],
+["2324","Sanna M.","IL","4","B"],
+["2324","Alba E.","I","3","B"],
+["2324","Sanna M.","L","3","B"],
+["2324","Signoretta M.","IL","1","C"],
+["2324","Beccari P.","G","1","C"],
+["2324","Signoretta M.","L","2","C"],
+["2324","Pinna M.","IG","2","C"],
+["2324","Signoretta M.","IL","5","C"],
+["2324","Pinna M.","IL","4","C"],
+["2324","Nuvoli M.L.","IL","1","D"],
+["2324","Scanu E.","G","1","D"],
+["2324","Meloni A.","L","2","D"],
+["2324","Nuvoli M.L.","IG","2","D"],
+["2324","Meazza G.","IL","5","D"],
+["2324","Meazza G.","IL","4","D"],
+["2324","Meazza G.","I","3","D"],
+["2324","Scanu E.","L","3","D"],
+["2324","Scanu E.","IG","1","E"],
+["2324","Cau S.","G","2","E"],
+["2324","Ticca M.","I","2","E"],
+["2324","Lambroni A.","I","3","E"],
+["2324","Derudas R.","I","4","E"],
+["2324","Scanu E.","I","5","E"],
+["2324","Sanna A.","IG","2","F"],
+["2324","Cau S.","I","1","F"],
+["2324","Sanna A.","G","1","F"],
+["2324","Lambroni A.","I","3","F"],
+["2324","Sanna A.","I","5","F"],
+["2324","Lambroni A.","I","4","F"],
+["2324","Meloni A.","IG","1","G"],
+["2324","Sanna A.","G","2","G"],
+["2324","Pinna M.","I","2","G"],
+["2324","Alba E.","I","4","G"],
+["2324","Sanna A.","I","5","G"],
+["2324","Salis F.","I","3","G"],
+["2324","Farina P.","I","1","H"],
+["2324","Farina P.","I","2","H"],
+["2324","Lambroni A.","G","2","H"],
+["2324","Farina P.","I","5","H"],
+["2324","Sanna M.","I","4","H"],
+["2324","Sanna M.","I","3","H"],
+["2324","Buscarinu M.","IL","3","I"],
+["2324","Dessole C.","G","1","I"],
+["2324","Buscarinu M.","LG","2","I"],
+["2324","Seu C.","I","2","I"],
+["2324","Salis F.","IL","1","I"],
+["2324","Alba E.","IL","4","I"],
+["2324","Seu C.","IL","5","I"],
+["2324","Scanu M.C.","I","1","L"],
+["2324","Scanu M.C.","I","2","L"],
+["2324","Meloni A.","G","1","L"],
+["2324","Meloni A.","G","2","L"],
+["2425","Meloni A.","G","2","L"],
+["2324","Pilotto C.","I","5","L"],
+["2324","Dessole C.","I","3","L"],
+["2324","Cau S.","IL","5","M"],
+["2324","Seu C.","G","1","M"],
+["2324","Salis F.","IL","1","M"],
+["2324","Cau S.","I","3","M"],
+["2324","Seu C.","L","3","M"],
+["2324","Buscarinu M.","I","2","N"],
+["2324","Ticca M.","G","2","N"],
+["2324","Dessole C.","I","3","N"],
+["2324","Nuvoli M.L.","I","3","P"],
+["2122","Beccari P.","IL","4","A"],
+["2122","Beccari P.","G","1","A"],
+["2122","Canu A.","IL","5","A"],
+["2122","Dessole C.","IL","1","A"],
+["2122","Beccari P.","I","2","A"],
+["2122","Pinna M.","LG","2","A"],
+["2122","Canu A.","IL","3","A"],
+["2122","Derudas R.","IL","4","B"],
+["2122","Derudas R.","IL","5","B"],
+["2122","Farina P.","L","1","B"],
+["2122","Pilotto C.","IL","3","B"],
+["2122","Sanna M.","IL","2","B"],
+["2122","Alba E.","IG","1","B"],
+["2122","Fois","G","2","B"],
+["2122","Signoretta M.","IL","3","C"],
+["2122","Sotgiu","G","1","C"],
+["2122","Lambroni A.","G","2","C"],
+["2122","Signoretta M.","L","1","C"],
+["2122","Pinna M.","I","5","C"],
+["2122","Derudas R.","L","5","C"],
+["2122","Signoretta M.","IL","4","C"],
+["2122","Pinna M.","IL","2","C"],
+["2122","Nuvoli M.L.","I","1","C"],
+["2122","Seu C.","IL","4","D"],
+["2122","Meloni A.","IL","2","D"],
+["2122","Meazza G.","IL","3","D"],
+["2122","Meazza G.","IL","5","D"],
+["2122","Scanu E.","G","2","D"],
+["2122","Scanu E.","G","1","D"],
+["2122","Pilotto C.","IL","1","D"],
+["2122","Scanu E.","I","4","E"],
+["2122","Ticca M.","G","1","E"],
+["2122","Ticca M.","IG","2","E"],
+["2122","Lambroni A.","I","1","E"],
+["2122","Meazza G.","I","5","E"],
+["2122","Scanu E.","I","3","E"],
+["2122","Sanna A.","G","2","F"],
+["2122","Cau S.","I","4","F"],
+["2122","Lambroni A.","IG","1","F"],
+["2122","Sanna A.","I","3","F"],
+["2122","Beccari P.","I","5","F"],
+["2122","Lambroni A.","I","2","F"],
+["2122","Meloni A.","I","1","O"],
+["2122","Sotgiu","G","1","O"],
+["2122","Meloni A.","IG","2","G"],
+["2122","Farina P.","G","1","G"],
+["2122","Ticca M.","I","1","G"],
+["2122","Alba E.","I","5","G"],
+["2122","Ticca M.","I","3","G"],
+["2122","Farina P.","I","4","G"],
+["2122","Farina P.","I","5","H"],
+["2122","Scanu E.","I","4","H"],
+["2122","Farina P.","I","3","H"],
+["2122","Sanna M.","IG","2","H"],
+["2122","Sanna M.","G","1","H"],
+["2122","Nuvoli M.L.","I","1","H"],
+["2122","Buscarinu M.","IL","5","I"],
+["2122","Buscarinu M.","IL","1","I"],
+["2122","Buscarinu M.","G","2","I"],
+["2122","Salis F.","G","1","I"],
+["2122","Salis F.","IL","4","I"],
+["2122","Alba E.","IL","2","I"],
+["2122","Seu C.","IL","3","I"],
+["2122","Scanu M.C.","I","4","L"],
+["2122","Scanu M.C.","I","5","L"],
+["2122","Fois","G","1","P"],
+["2122","Pilotto C.","I","3","L"],
+["2122","Dessole C.","IG","1","L"],
+["2122","Cau S.","L","5","M"],
+["2122","Canu A.","I","5","M"],
+["2122","Cau S.","IL","3","M"],
+["2122","Salis F.","IL","4","M"],
+["2122","Cau S.","I","1","M"],
+["2122","Seu C.","LG","1","M"],
+["2122","Fois","G","1","N"],
+["2122","Dessole C.","I","1","N"],
+["2122","Nuvoli M.L.","I","1","P"],
+["2223","Beccari P.","IL","5","A"],
+["2223","Beccari P.","G","2","A"],
+["2223","Canu A.","IL","1","A"],
+["2223","Beccari P.","G","1","A"],
+["2223","Dessole C.","IL","2","A"],
+["2223","Canu A.","L","3","A"],
+["2223","Beccari P.","I","3","A"],
+["2223","Canu A.","IL","4","A"],
+["2223","Derudas R.","IL","1","B"],
+["2223","Derudas R.","IL","5","B"],
+["2223","Farina P.","G","1","B"],
+["2223","Pilotto C.","IL","4","B"],
+["2223","Sanna M.","IL","3","B"],
+["2223","Alba E.","IL","2","B"],
+["2223","Ortu","G","2","B"],
+["2223","Signoretta M.","IL","5","C"],
+["2223","Ticca M.","G","1","C"],
+["2223","Signoretta M.","L","2","C"],
+["2223","Pinna M.","IL","1","C"],
+["2223","Signoretta M.","IL","4","C"],
+["2223","Pinna M.","IL","3","C"],
+["2223","Nuvoli M.L.","IG","2","C"],
+["2223","Seu C.","IL","5","D"],
+["2223","Meloni A.","L","1","D"],
+["2223","Nuvoli M.L.","IG","1","D"],
+["2223","Meazza G.","IL","4","D"],
+["2223","Meazza G.","IL","3","D"],
+["2223","Meazza G.","I","2","D"],
+["2223","Scanu E.","LG","2","D"],
+["2223","Scanu E.","I","5","E"],
+["2223","Ticca M.","IG","1","E"],
+["2223","Ticca M.","G","2","E"],
+["2223","Lambroni A.","I","2","E"],
+["2223","Derudas R.","I","3","E"],
+["2223","Scanu E.","I","4","E"],
+["2223","Sanna A.","IG","1","F"],
+["2223","Cau S.","I","5","F"],
+["2223","Lambroni A.","IG","2","F"],
+["2223","Sanna A.","I","4","F"],
+["2223","Lambroni A.","I","3","F"],
+["2223","Meloni A.","IG","2","O"],
+["2223","Meloni A.","IG","2","G"],
+["2223","Sanna A.","G","1","G"],
+["2223","Pinna M.","I","1","G"],
+["2223","Alba E.","I","3","G"],
+["2223","Sanna A.","I","4","G"],
+["2223","Farina P.","I","5","G"],
+["2223","Farina P.","IG","1","H"],
+["2223","Scanu E.","I","5","H"],
+["2223","Farina P.","I","4","H"],
+["2223","Sanna M.","IG","2","H"],
+["2223","Sanna M.","I","3","H"],
+["2223","Buscarinu M.","IL","2","I"],
+["2223","Buscarinu M.","IL","1","I"],
+["2223","Ortu","G","1","I"],
+["2223","Salis F.","G","2","I"],
+["2223","Salis F.","IL","5","I"],
+["2223","Alba E.","IL","3","I"],
+["2223","Seu C.","IL","4","I"],
+["2223","Scanu M.C.","I","1","L"],
+["2223","Scanu M.C.","I","5","L"],
+["2223","Ortu","G","1","L"],
+["2223","Ortu","G","2","P"],
+["2223","Pilotto C.","I","4","L"],
+["2223","Dessole C.","IG","2","L"],
+["2223","Cau S.","IL","4","M"],
+["2223","Salis F.","IL","5","M"],
+["2223","Cau S.","IG","2","M"],
+["2223","Seu C.","L","2","M"],
+["2223","Buscarinu M.","I","1","N"],
+["2223","Ticca M.","G","1","N"],
+["2223","Lambroni A.","G","2","N"],
+["2223","Dessole C.","I","2","N"],
+["2223","Nuvoli M.L.","I","2","P"],
+["2021","Beccari P.","IL","3","A"],
+["2021","Cau S.","L","2","A"],
+["2021","Canu A.","IL","4","A"],
+["2021","Canu A.","I","5","A"],
+["2021","Beccari P.","L","5","A"],
+["2021","Beccari P.","I","1","A"],
+["2021","Pinna M.","LG","1","A"],
+["2021","Canu A.","IG","2","A"],
+["2021","Derudas R.","IL","4","B"],
+["2021","Derudas R.","IL","3","B"],
+["2021","Pilotto C.","IL","2","B"],
+["2021","Sanna M.","IL","1","B"],
+["2021","Sanna M.","G","2","B"],
+["2021","Alba E.","G","1","B"],
+["2021","Signoretta M.","IL","5","C"],
+["2021","Fois","G","1","C"],
+["2021","Buscarinu M.","LG","2","C"],
+["2021","Signoretta M.","I","2","C"],
+["2021","Pinna M.","I","4","C"],
+["2021","Derudas R.","L","4","C"],
+["2021","Signoretta M.","IL","3","C"],
+["2021","Pinna M.","IL","1","C"],
+["2021","Seu C.","IL","3","D"],
+["2021","Meloni A.","IL","1","D"],
+["2021","Meazza G.","IL","4","D"],
+["2021","Meazza G.","IL","5","D"],
+["2021","Ticca M.","G","2","D"],
+["2021","Ticca M.","G","1","D"],
+["2021","Pilotto C.","IL","2","D"],
+["2021","Meloni A.","I","2","E"],
+["2021","Meloni A.","G","1","E"],
+["2021","Ticca M.","I","1","E"],
+["2021","Ticca M.","G","2","E"],
+["2021","Pintus S.","I","5","E"],
+["2021","Pintus S.","I","4","E"],
+["2021","Sechi I.","I","3","E"],
+["2021","Sanna A.","IG","2","F"],
+["2021","Cau S.","I","3","F"],
+["2021","Sechi I.","IG","1","F"],
+["2021","Sanna A.","I","5","F"],
+["2021","Beccari P.","I","4","F"],
+["2021","Meloni A.","I","1","G"],
+["2021","Farina P.","G","2","G"],
+["2021","Farina P.","G","1","G"],
+["2021","Ticca M.","I","2","G"],
+["2021","Alba E.","I","5","G"],
+["2021","Alba E.","I","4","G"],
+["2021","Farina P.","I","3","G"],
+["2021","Farina P.","I","4","H"],
+["2021","Sechi I.","I","3","H"],
+["2021","Farina P.","I","2","H"],
+["2021","Sanna M.","IG","1","H"],
+["2021","Sechi I.","G","2","H"],
+["2021","Buscarinu M.","I","5","H"],
+["2021","Buscarinu M.","IL","4","I"],
+["2021","Cau S.","G","2","I"],
+["2021","Fois","G","1","I"],
+["2021","Salis F.","L","3","I"],
+["2021","Salis F.","IL","5","I"],
+["2021","Alba E.","IL","1","I"],
+["2021","Seu C.","IL","2","I"],
+["2021","Seu C.","I","3","I"],
+["2021","Scanu M.C.","I","4","L"],
+["2021","Scanu M.C.","I","3","L"],
+["2021","Fois","G","2","L"],
+["2021","Pilotto C.","I","2","L"],
+["2021","Pintus S.","IL","4","M"],
+["2021","Pintus S.","G","2","M"],
+["2021","Cau S.","IL","2","M"],
+["2021","Salis F.","IL","3","M"],
+["1920","Beccari P.","IL","2","A"],
+["1920","Cau S.","L","1","A"],
+["1920","Canu A.","IL","3","A"],
+["1920","Canu A.","IL","5","A"],
+["1920","Canu A.","I","4","A"],
+["1920","Beccari P.","L","4","A"],
+["1920","Giua M.E.","G","2","A"],
+["1920","Giua M.E.","IG","1","A"],
+["1920","Derudas R.","IL","5","B"],
+["1920","Derudas R.","IL","3","B"],
+["1920","Pilotto C.","IL","1","B"],
+["1920","Giua M.E.","LG","2","B"],
+["1920","Alba E.","I","2","B"],
+["1920","Alba E.","G","1","B"],
+["1920","Signoretta M.","IL","4","C"],
+["1920","Pinna M.","G","2","C"],
+["1920","Buscarinu M.","LG","1","C"],
+["1920","Signoretta M.","I","1","C"],
+["1920","Pinna M.","I","3","C"],
+["1920","Derudas R.","L","3","C"],
+["1920","Signoretta M.","IL","2","C"],
+["1920","Pinna M.","IL","5","C"],
+["1920","Seu C.","IL","2","D"],
+["1920","Seu C.","IL","5","D"],
+["1920","Meazza G.","IL","4","D"],
+["1920","Meazza G.","IL","3","D"],
+["1920","Beccari P.","G","2","D"],
+["1920","Ticca M.","G","1","D"],
+["1920","Pilotto C.","IL","1","D"],
+["1920","Ticca M.","IG","1","E"],
+["1920","Scanu M.C.","IG","2","E"],
+["1920","Pintus S.","I","3","E"],
+["1920","Pintus S.","I","4","E"],
+["1920","Seu C.","I","5","E"],
+["1920","Sanna A.","IG","1","F"],
+["1920","Cau S.","IG","2","F"],
+["1920","Beccari P.","I","3","F"],
+["1920","Sanna A.","I","4","F"],
+["1920","Sanna A.","I","5","F"],
+["1920","Cau S.","I","5","G"],
+["1920","Farina P.","IG","2","G"],
+["1920","Farina P.","G","1","G"],
+["1920","Ticca M.","I","1","G"],
+["1920","Alba E.","I","3","G"],
+["1920","Alba E.","I","4","G"],
+["1920","Farina P.","I","3","H"],
+["1920","Sechi I.","IG","2","H"],
+["1920","Farina P.","I","1","H"],
+["1920","Sechi I.","G","1","H"],
+["1920","Buscarinu M.","I","4","H"],
+["1920","Buscarinu M.","IL","3","I"],
+["1920","Cau S.","G","1","I"],
+["1920","Salis F.","L","2","I"],
+["1920","Salis F.","IL","4","I"],
+["1920","Cadeddu M.F.","IG","2","I"],
+["1920","Cadeddu M.F.","IL","1","I"],
+["1920","Scanu M.C.","I","3","L"],
+["1920","Scanu M.C.","I","2","L"],
+["1920","Cadeddu M.F.","G","2","L"],
+["1920","Scanu M.C.","G","1","L"],
+["1920","Pilotto C.","I","1","L"],
+["1920","Pintus S.","IL","3","M"],
+["1920","Pintus S.","G","1","M"],
+["1920","Pinna M.","G","2","M"],
+["1920","Sechi I.","IL","1","M"],
+["1920","Salis F.","IL","2","M"],
+["1819","Beccari P.","IL","1","A"],
+["1819","Cossu G.","L","2","A"],
+["1819","Canu A.","IL","5","A"],
+["1819","Canu A.","IL","4","A"],
+["1819","Canu A.","I","3","A"],
+["1819","Beccari P.","L","3","A"],
+["1819","Giua M.E.","G","1","A"],
+["1819","Giua M.E.","IG","2","A"],
+["1819","Derudas R.","IL","5","B"],
+["1819","Derudas R.","I","4","B"],
+["1819","Sanna A.","L","4","B"],
+["1819","Derudas R.","IL","3","B"],
+["1819","X Let. 1","I","2","B"],
+["1819","Giua M.E.","LG","1","B"],
+["1819","Alba E.","I","1","B"],
+["1819","Alba E.","LG","2","B"],
+["1819","Signoretta M.","IL","3","C"],
+["1819","Pinna M.","G","1","C"],
+["1819","Buscarinu M.","G","2","C"],
+["1819","Meazza G.","IL","5","C"],
+["1819","Pinna M.","I","2","C"],
+["1819","Farina P.","L","2","C"],
+["1819","Signoretta M.","IL","1","C"],
+["1819","Pinna M.","IL","4","C"],
+["1819","Seu C.","IL","1","D"],
+["1819","Seu C.","L","4","D"],
+["1819","Seu C.","L","5","D"],
+["1819","Cadeddu M.F.","I","4","D"],
+["1819","Meazza G.","IL","3","D"],
+["1819","Beccari P.","G","1","D"],
+["1819","Beccari P.","I","2","D"],
+["1819","Signoretta M.","G","2","D"],
+["1819","Buscarinu M.","I","5","D"],
+["1819","Buscarinu M.","L","2","D"],
+["1819","Buscarinu M.","I","5","E"],
+["1819","Scanu M.C.","IG","1","E"],
+["1819","Pintus S.","IS","3","E"],
+["1819","Pintus S.","IG","2","E"],
+["1819","Seu C.","I","4","E"],
+["1819","Cossu G.","IG","1","F"],
+["1819","Cossu G.","IG","2","F"],
+["1819","Sanna A.","I","3","F"],
+["1819","Sanna A.","I","4","F"],
+["1819","Sanna A.","I","5","F"],
+["1819","Farina P.","IG","1","G"],
+["1819","Sanna A.","G","2","G"],
+["1819","Sechi I.","IS","4","G"],
+["1819","Alba E.","I","3","G"],
+["1819","Sechi I.","I","2","G"],
+["1819","Sechi I.","IG","1","H"],
+["1819","Farina P.","IG","2","H"],
+["1819","Buscarinu M.","I","3","H"],
+["1819","X Let. 1","I","1","I"],
+["1819","Salis F.","L","1","I"],
+["1819","Cadeddu M.F.","IL","2","I"],
+["1819","Salis F.","IL","3","I"],
+["1819","Cadeddu M.F.","G","1","I"],
+["1819","Scanu M.C.","G","2","I"],
+["1819","Scanu M.C.","S","3","I"],
+["1819","X Let. 1","G","2","L"],
+["1819","Scanu M.C.","I","2","L"],
+["1819","Cadeddu M.F.","G","1","L"],
+["1819","Scanu M.C.","I","1","L"],
+["1819","Pintus S.","I","2","M"],
+["1819","Salis F.","I","1","M"],
+["1819","Salis F.","L","2","M"],
+["1819","Pintus S.","L","1","M"],
+["1819","Sechi I.","G","2","M"],
+["1819","Pinna M.","G","1","M"],
+["1718","Beccari P.","IL","2","A"],
+["1718","Cossu G.","L","1","A"],
+["1718","Canu A.","IL","5","A"],
+["1718","Canu A.","IL","4","A"],
+["1718","Canu A.","I","3","A"],
+["1718","Alba E.","L","3","A"],
+["1718","Pinna M.","G","2","A"],
+["1718","Giua M.E.","IG","1","A"],
+["1718","Derudas R.","IL","5","B"],
+["1718","Derudas R.","IL","4","B"],
+["1718","Derudas R.","I","3","B"],
+["1718","Sanna A.","L","3","B"],
+["1718","Farina P.","L","2","B"],
+["1718","Giua M.E.","I","1","B"],
+["1718","Alba E.","LG","1","B"],
+["1718","Giua M.E.","IG","2","B"],
+["1718","Signoretta M.","I","3","C"],
+["1718","Scanu M.C.","G","1","C"],
+["1718","Scanu M.C.","G","2","C"],
+["1718","Meazza G.","IL","5","C"],
+["1718","Meazza G.","IL","4","C"],
+["1718","Pinna M.","I","1","C"],
+["1718","Farina P.","L","1","C"],
+["1718","Signoretta M.","IL","2","C"],
+["1718","Pinna M.","L","3","C"],
+["1718","Seu C.","IL","5","D"],
+["1718","Seu C.","L","4","D"],
+["1718","Seu C.","L","3","D"],
+["1718","Cadeddu M.F.","I","3","D"],
+["1718","Pintus S.","IL","2","D"],
+["1718","Beccari P.","I","1","D"],
+["1718","Signoretta M.","G","2","D"],
+["1718","Signoretta M.","G","1","D"],
+["1718","Buscarinu M.","I","4","D"],
+["1718","Buscarinu M.","L","1","D"],
+["1718","Buscarinu M.","I","4","E"],
+["1718","Scanu M.C.","IG","1","L"],
+["1718","Pintus S.","G","2","E"],
+["1718","Beccari P.","I","2","E"],
+["1718","Pintus S.","I","5","E"],
+["1718","Seu C.","I","3","E"],
+["1718","Cossu G.","IG","1","F"],
+["1718","Cossu G.","IG","2","F"],
+["1718","Sanna A.","I","3","F"],
+["1718","Sanna A.","I","4","F"],
+["1718","Alba E.","I","5","F"],
+["1718","Sechi I.","I","1","G"],
+["1718","Sechi I.","IS","3","G"],
+["1718","Sanna A.","G","1","G"],
+["1718","Sechi I.","IG","2","G"],
+["1718","Farina P.","IG","1","H"],
+["1718","Buscarinu M.","IG","2","H"],
+["1718","Cadeddu M.F.","IL","2","I"],
+["1718","Cadeddu M.F.","IL","1","I"],
+["1718","Scanu M.C.","G","1","I"],
+["1718","Beccari P.","G","2","I"],
+["1718","Pinna M.","G","1","E"],
+["1718","Farina P.","I","1","E"],
+["1718","Pintus S.","I","1","M"],
+["1718","Sechi I.","G","1","M"],
+["1718","Pinna M.","L","1","M"],
+["1617","Beccari P.","IL","1","A"],
+["1617","Signoretta M.","G","1","A"],
+["1617","Signoretta M.","G","2","A"],
+["1617","Canu A.","IL","5","A"],
+["1617","Canu A.","I","4","A"],
+["1617","Derudas R.","L","4","A"],
+["1617","Canu A.","IL","3","A"],
+["1617","Giua M.E.","IL","2","A"],
+["1617","Derudas R.","IL","4","B"],
+["1617","Derudas R.","IL","3","B"],
+["1617","Buscarinu M.","LG","2","B"],
+["1617","Giua M.E.","I","1","B"],
+["1617","Cossu G.","LG","1","B"],
+["1617","X Let. 2","I","2","B"],
+["1617","Signoretta M.","L","3","C"],
+["1617","Beccari P.","G","1","C"],
+["1617","Meazza G.","IL","5","C"],
+["1617","Meazza G.","IL","4","C"],
+["1617","Meazza G.","I","3","C"],
+["1617","Signoretta M.","IL","1","C"],
+["1617","Sechi I.","IL","2","C"],
+["1617","Seu C.","L","4","D"],
+["1617","Seu C.","L","3","D"],
+["1617","Seu C.","L","2","D"],
+["1617","Cadeddu M.F.","IL","5","D"],
+["1617","Pintus S.","IL","1","D"],
+["1617","Buscarinu M.","I","3","E"],
+["1617","Pintus S.","G","1","E"],
+["1617","Beccari P.","I","1","E"],
+["1617","Pintus S.","I","5","E"],
+["1617","Pintus S.","I","4","E"],
+["1617","Seu C.","IG","2","E"],
+["1617","Cossu G.","IG","1","F"],
+["1617","Cossu G.","I","2","F"],
+["1617","Sechi I.","G","1","G"],
+["1617","Cadeddu M.F.","I","1","G"],
+["1617","Sechi I.","IG","2","G"],
+["1617","Buscarinu M.","IG","1","H"],
+["1617","Cadeddu M.F.","IL","1","I"],
+["1617","Beccari P.","G","1","I"],
+];
+
+
+/* ===== UTILS ===== */
+
+function convertiAnno(a){
+let p=parseInt(a.slice(0,2));
+return (p<=29?2000:1900)+p;
+}
+
+function parse(mat){
+let out=[];
+if(mat.includes("I")) out.push("I");
+if(mat.includes("L")) out.push("L");
+if(mat.includes("G")) out.push("G");
+if(mat.includes("S")) out.push("S");
+return [...new Set(out)];
+}
+
+function nomeMateria(m){
+return m==="I"?"Italiano":
+m==="L"?"Latino":
+m==="G"?"Geostoria":"Storia";
+}
+
+function ore(m){
+return m==="I"?4:
+m==="L"?3:
+m==="G"?3:2;
+}
+
+function colore(m){
+return m==="I"?"verde":
+m==="L"?"arancio":
+m==="G"?"arancio":"giallo";
+}
+
+
+/* ===== MAPPA DOCENTI ===== */
+
+let anniUnici=[...new Set(DATI.map(d=>d[0]))]
+.sort((a,b)=>convertiAnno(a)-convertiAnno(b));
+
+let profMap={};
+
+DATI.forEach(([a,prof,mat,classe,sez])=>{
+
+sez=sez.toUpperCase();
+
+if(!profMap[prof])
+profMap[prof]={anni:{},primo:a,ultimo:a};
+
+if(!profMap[prof].anni[a])
+profMap[prof].anni[a]=[];
+
+profMap[prof].anni[a].push({classe,sez,mat});
+
+if(convertiAnno(a)<convertiAnno(profMap[prof].primo))
+profMap[prof].primo=a;
+
+if(convertiAnno(a)>convertiAnno(profMap[prof].ultimo))
+profMap[prof].ultimo=a;
+});
+
+
+/* ===== CONTINUITÀ ===== */
+
+function continuita(anno,prof,classe,sez,mat){
+
+let idx=anniUnici.indexOf(anno);
+if(idx<=0) return false;
+
+let prev=anniUnici[idx-1];
+let lista=profMap[prof].anni[prev];
+if(!lista) return false;
+
+return lista.some(x=>
+Number(x.classe)===Number(classe)-1 &&
+x.sez===sez &&
+parse(x.mat).includes(mat)
+);
+}
+
+
+/* ===== COLORI NOMI ===== */
+
+function coloreDoc(prof,anno,classe,sez,mat){
+
+let dati=profMap[prof];
+let idx=anniUnici.indexOf(anno);
+if(idx<0) return null;
+
+let primoGlobale=anniUnici[0];
+let ultimoGlobale=anniUnici.at(-1);
+
+/* primo anno docente */
+if(anno===dati.primo && anno!==primoGlobale)
+return "hl-purple";
+
+/* ultimo anno docente */
+if(anno===dati.ultimo && anno!==ultimoGlobale)
+return "hl-blue";
+
+/* continuità */
+if(continuita(anno,prof,classe,sez,mat))
+return "hl-white";
+
+return null;
+}
+
+/* ===== TABELLA ===== */
+
+let sezioni=["A","B","C","D","E","F","G","H","I","L","M","N","O","P"];
+let tab=document.getElementById("tab");
+
+for(let s of sezioni){
+let tr=document.createElement("tr");
+let th=document.createElement("th");
+th.textContent=s;
+tr.appendChild(th);
+
+for(let i=1;i<=5;i++){
+let td=document.createElement("td");
+td.onclick=()=>clickCella(i,s);
+tr.appendChild(td);
+}
+
+tab.appendChild(tr);
+}
+
+
+/* ===== POPUP ===== */
+
+function mostraPopup(html){
+
+let overlay=document.createElement("div");
+overlay.className="overlay";
+
+let box=document.createElement("div");
+box.className="popup";
+box.innerHTML=html+"<br><br><button onclick='this.closest(\".overlay\").remove()'>Chiudi</button>";
+
+overlay.appendChild(box);
+document.body.appendChild(overlay);
+}
+
+function formatAnno(anno){
+let p=parseInt(anno.slice(0,2));
+let annoCompleto=(p<=29?2000:1900)+p;
+return annoCompleto+"/"+anno.slice(2);
+}
+
+
+function clickCella(classe,sez){
+
+let anno=document.getElementById("anno").value;
+
+let assegnati=DATI.filter(r=>
+r[0]===anno &&
+r[3]==classe &&
+r[4].toUpperCase()===sez
+);
+
+/* nessun docente */
+if(!assegnati.length){
+mostraPopup(`La classe <b>${classe+sez}</b> non era presente nell’organico delle classi nell’anno scolastico <b>${formatAnno(anno)}</b>.`);
+return;
+}
+
+let testo=`Nell’anno scolastico <b>${formatAnno(anno)}</b> la classe <b>${classe+sez}</b> risultava affidata ai seguenti docenti:<br><br>`;
+
+/* raggruppa docenti */
+let docMap={};
+
+assegnati.forEach(([a,prof,mat])=>{
+if(!docMap[prof]) docMap[prof]=new Set();
+parse(mat).forEach(m=>docMap[prof].add(m));
+});
+
+/* per ogni docente */
+const ordineMaterie = ["I","IL","IG","IS","LG","L","G"];
+
+let docentiOrdinati = Object.entries(docMap).sort((a,b)=>{
+
+  function codice(setMaterie){
+    let arr = [...setMaterie].sort().join("");
+    return ordineMaterie.indexOf(arr);
+  }
+
+  return codice(a[1]) - codice(b[1]);
+});
+
+docentiOrdinati.forEach(([prof,setMaterie])=>{
+let materie=[...setMaterie].map(m=>({
+m,
+ore:ore(m),
+evid:coloreDoc(prof,anno,classe,sez,m)
+}));
+
+/* =========================
+   UNA SOLA MATERIA
+========================= */
+if(materie.length===1){
+
+let x=materie[0];
+
+let frase=`• Il docente <b>${prof}</b> era responsabile dell’insegnamento di <b>${nomeMateria(x.m)}</b> per <b>${x.ore} ore settimanali</b>`;
+
+if(x.evid==="hl-white")
+frase+=" garantendo continuità didattica";
+
+else if(x.evid==="hl-purple")
+frase+=" durante il suo primo anno";
+
+else if(x.evid==="hl-blue")
+frase+=" durante il suo ultimo anno";
+
+testo+=frase+".<br>";
+return;
+}
+
+/* =========================
+   PIÙ MATERIE
+========================= */
+
+let elenco=materie.map(x=>`${nomeMateria(x.m)} per ${x.ore} ore`).join(" e ");
+let totale=materie.reduce((s,x)=>s+x.ore,0);
+
+/* gruppi evidenze */
+let cont = materie.filter(x=>x.evid==="hl-white").map(x=>nomeMateria(x.m));
+
+/* materia NON in continuità = nuova rispetto all’anno precedente */
+let nuove = materie
+  .filter(x=>x.evid!=="hl-white" && x.evid!=="hl-blue")
+  .map(x=>nomeMateria(x.m));
+
+let ultimi = materie.filter(x=>x.evid==="hl-blue").map(x=>nomeMateria(x.m));
+let frase=`• Il docente <b>${prof}</b> era titolare degli insegnamenti di <b>${elenco}</b>, per un totale di <b>${totale} ore settimanali</b>`;
+
+let parti=[];
+
+/* quante materie sono evidenziate */
+let evidenziate = materie.filter(x=>x.evid!=="").length;
+
+/* CONTINUITÀ (fuori parentesi) */
+if(cont.length === materie.length){
+  frase += " garantendo continuità didattica";
+}
+else if(cont.length){
+  frase += ` garantendo continuità didattica in ${cont.join(" e ")}`;
+}
+
+/* aggiunte SOLO se:
+   docente ha più materie
+   almeno una in continuità
+   esistono materie NON in continuità
+*/
+if(materie.length>1 && cont.length>=1 && nuove.length>=1)
+parti.push(`aggiungendo rispetto all’anno precedente anche l’insegnamento di ${nuove.join(" e ")}`);
+
+/* ultimi */
+if(ultimi.length)
+parti.push(`concludendo l’insegnamento di ${ultimi.join(" e ")}`);
+
+/* parentesi SOLO per aggiunte/ultimi */
+if(parti.length)
+frase+=` (${parti.join(" e ")})`;
+
+testo+=frase+".<br>";
+});
+
+/* popup finale */
+mostraPopup(testo);
+}
+
+/* ===== CARICA ===== */
+
+function carica(){
+
+let anno=document.getElementById("anno").value;
+document.querySelectorAll("#tab td").forEach(td=>td.innerHTML="");
+
+let celle={};
+
+DATI.forEach(r=>{
+
+let [a,prof,mat,classe,sez]=r;
+if(a!==anno) return;
+
+sez=sez.toUpperCase();
+let riga=sezioni.indexOf(sez);
+if(riga===-1) return;
+
+let key=classe+"-"+sez;
+
+if(!celle[key]) celle[key]=new Set();
+
+parse(mat).forEach(m=>celle[key].add(m));
+});
+
+
+/* crea box materie reali */
+
+Object.entries(celle).forEach(([key,setMaterie])=>{
+
+let [classe,sez]=key.split("-");
+let riga=sezioni.indexOf(sez);
+let td=tab.rows[riga+1].cells[classe];
+
+/* ORDINE FISSO */
+const ordine=["I","L","G","S"];
+
+let materie=[...setMaterie]
+.sort((a,b)=>ordine.indexOf(a)-ordine.indexOf(b));
+
+materie.forEach(m=>{
+let box=document.createElement("div");
+box.className="box "+colore(m);
+box.style.height=(100/materie.length)+"%";
+box.dataset.mat=m;
+td.appendChild(box);
+});
+});
+
+
+/* inserisci docenti */
+
+DATI.forEach(r=>{
+
+let [a,prof,mat,classe,sez]=r;
+if(a!==anno) return;
+
+sez=sez.toUpperCase();
+let riga=sezioni.indexOf(sez);
+let td=tab.rows[riga+1].cells[classe];
+
+parse(mat).forEach(m=>{
+
+let box=[...td.children].find(b=>b.dataset.mat===m);
+if(!box) return;
+
+let span=document.createElement("span");
+span.className="nome";
+
+let evid=coloreDoc(prof,a,classe,sez,m);
+if(evid) span.classList.add(evid);
+
+span.textContent=prof;
+box.appendChild(span);
+
+});
+});
+
+}
+
+carica();
+
+</script>
+</body>
+</html>

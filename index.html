@@ -1,0 +1,70 @@
+<!DOCTYPE html> 
+<html>
+<head>
+<title>STORIA LICEO SCIENTIFICO G.SPANO</title>
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    height:100vh;
+}
+
+/* titolo */
+h1{
+    text-align:center;
+    padding:20px;
+}
+
+/* contenitore */
+.container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:30px; /* distanza tra elementi */
+    height:70vh;
+}
+
+/* pulsanti quadrati */
+button{
+    width:300px;
+    height:300px;
+    font-size:26px;
+    border:none;
+    border-radius:20px;
+    background-color:#2b7cff;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background-color:#1a5ed9;
+}
+
+/* immagine centrale */
+img{
+    width:150px;
+    height:auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Cosa vuoi visualizzare della storia del liceo Spano?</h1>
+
+<div class="container">
+
+<button onclick="window.location.href='assegnazione.html'">
+Storia delle Classi 
+</button>
+
+<img src="logo.png" alt="Logo scuola">
+
+<button onclick="window.location.href='storiadocenti.html'">
+Storia dei Docenti
+</button>
+
+</div>
+
+</body>
+</html>

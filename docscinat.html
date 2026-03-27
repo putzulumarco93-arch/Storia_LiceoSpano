@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Storia Docenti Scienze Naturali</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; }
+h1 { margin-top: 20px; }
+.top-controls { margin: 10px; }
+button, select { padding: 6px 10px; font-size: 14px; }
+.main-square { width: 90vh; height: 90vh; border: 1px solid black; display: flex; flex-direction: column; }
+
+.static-part { height: 35%; border-bottom: 1px solid black; }
+.valore-docente { font-weight: bold; font-size: 14px !important; }
+.static-part table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
+.static-part tr { height: calc(100% / 5); } /* Ridotto a 5 righe (2 per sezioni + 3 per dati) */
+.static-part td { border: 1px solid black; text-align: center; font-size: 11px; padding: 2px; }
+
+.mini-table{ width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
+.mini-table td{ border:1px solid black; }
+
+.scroll-part { height: 65%; overflow-y: auto; }
+.scroll-part table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.scroll-part td { border: 1px solid black; text-align: center; font-size: 12px; }
+.scroll-part tbody tr { height: calc(100% / 12); }
+.year-col { width: 80px; font-weight: bold; }
+.small-col { width: 60px; }
+</style>
+</head>
+
+<body>
+<h1>Storia Docenti Scienze Naturali</h1>
+
+<div class="top-controls">
+    <button onclick="window.location.href='storiadocenti.html'">Torna indietro</button>
+    
+    <label>Docenti attuali:
+        <select id="docenteAttuali" onchange="caricaDocente('attuali')"></select>
+    </label>
+    <label>Docenti storici:
+        <select id="docenteStorici" onchange="caricaDocente('storici')"></select>
+    </label>
+    <label>Ex docenti:
+        <select id="docenteEx" onchange="caricaDocente('ex')"></select>
+    </label>
+</div>
+
+<div class="main-square">
+
+<div class="static-part">
+<table>
+<tr id="rigaSezioni"></tr>
+<tr id="rigaOre"></tr>
+
+<tr>
+    <td>Anno nascita</td><td id="annoNascita" class="valore-docente"></td>
+    <td>Anno pensione</td><td id="annoPensione" class="valore-docente"></td>
+    <td colspan="2">Classi con continuità dalla 1 alla 5</td>
+    <td colspan="6" id="elencoClassi" class="valore-docente"></td>
+    <td>Ore disp.</td><td id="oreDisp" class="valore-docente"></td>
+</tr>
+
+<tr>
+    <td>Anni liceo</td><td id="anniLiceo" class="valore-docente"></td>
+    <td>Numero ore</td><td id="numeroOre" class="valore-docente"></td>
+    <td>Ore biennio</td><td id="oreBiennio" class="valore-docente"></td>
+    <td>Ore triennio</td><td id="oreTriennio" class="valore-docente"></td>
+    <td>Programmi tradizionale</td>
+    <td colspan="5">
+        <table class="mini-table">
+            <tr>
+                <td id="t1" style="background-color:#F1D86A;"></td>
+                <td id="t2" style="background-color:#F1D86A;"></td>
+                <td id="t3" style="background-color:#F29666;"></td>
+                <td id="t4" style="background-color:#F29666;"></td>
+                <td id="t5" style="background-color:#F29666;"></td>
+            </tr>
+        </table>
+    </td>
+</tr>
+
+<tr>
+    <td>Numero classi</td><td id="numeroClassi" class="valore-docente"></td>
+    <td>Numero quinte</td><td id="numeroClassiQuinte" class="valore-docente"></td>
+<td>Ore in tradizionale</td><td id="oreTradizionale" class="valore-docente"></td>
+    <td>Ore in scienze applicate</td><td id="oreApplicate" class="valore-docente"></td>
+    <td>Programmi scienze applicate</td>
+    <td colspan="5">
+        <table class="mini-table">
+            <tr>
+                <td id="a1" style="background-color:#D48FD3;"></td>
+                <td id="a2" style="background-color:#4BDC63;"></td>
+                <td id="a3" style="background-color:#5CA8E0;"></td>
+                <td id="a4" style="background-color:#5CA8E0;"></td>
+                <td id="a5" style="background-color:#5CA8E0;"></td>
+            </tr>
+        </table>
+    </td>
+</tr>
+</table>
+</div>
+
+<div class="scroll-part">
+<table><tbody id="tableBody"></tbody></table>
+</div>
+
+</div>
+
+<script>
+// Array Dati: [codiceAnno, docente, annoClasse, sezione]
+const dati = [
+["1516","Angius L.","3","D"],
+["1516","Angius L.","1","A"],
+["1516","Angius L.","1","D"],
+["1516","Angius L.","2","D"],
+["1516","Angius L.","2","E"],
+["1516","Angius L.","4","E"],
+["1617","Angius L.","2","D"],
+["1617","Angius L.","2","A"],
+["1617","Angius L.","3","D"],
+["1617","Angius L.","4","D"],
+["1617","Angius L.","5","E"],
+["1718","Angius L.","3","D"],
+["1718","Angius L.","3","A"],
+["1718","Angius L.","4","D"],
+["1718","Angius L.","4","E"],
+["1718","Angius L.","5","D"],
+["1617","Angius L.","0","0"],
+["1617","Angius L.","1","A"],
+["1819","Angius L.","4","D"],
+["1819","Angius L.","4","A"],
+["1819","Angius L.","5","D"],
+["1819","Angius L.","5","E"],
+["1819","Angius L.","3","D"],
+["1920","Angius L.","4","D"],
+["1920","Angius L.","5","D"],
+["1920","Angius L.","5","A"],
+["1920","Angius L.","1","D"],
+["1920","Angius L.","0","0"],
+["1920","Angius L.","1","F"],
+["1920","Angius L.","1","E"],
+["2021","Angius L.","5","D"],
+["2021","Angius L.","2","D"],
+["2021","Angius L.","2","E"],
+["2021","Angius L.","4","M"],
+["2021","Angius L.","0","0"],
+["2021","Angius L.","1","D"],
+["2021","Angius L.","2","F"],
+["2122","Angius L.","1","D"],
+["2122","Angius L.","2","D"],
+["2122","Angius L.","3","D"],
+["2122","Angius L.","3","E"],
+["2122","Angius L.","5","M"],
+["2122","Angius L.","0","0"],
+["2122","Angius L.","1","P"],
+["2223","Angius L.","1","D"],
+["2223","Angius L.","2","D"],
+["2223","Angius L.","3","D"],
+["2223","Angius L.","4","D"],
+["2223","Angius L.","4","E"],
+["2324","Angius L.","1","D"],
+["2324","Angius L.","2","D"],
+["2324","Angius L.","3","D"],
+["2324","Angius L.","4","D"],
+["2324","Angius L.","5","D"],
+["2324","Angius L.","5","E"],
+["2425","Angius L.","1","D"],
+["2425","Angius L.","2","D"],
+["2425","Angius L.","3","D"],
+["2425","Angius L.","4","D"],
+["2425","Angius L.","5","D"],
+["2425","Angius L.","4","P"],
+["2526","Angius L.","1","D"],
+["2526","Angius L.","2","D"],
+["2526","Angius L.","3","D"],
+["2526","Angius L.","4","D"],
+["2526","Angius L.","5","D"],
+["2526","Angius L.","5","P"],
+["1920","Doro G.A.","3","F"],
+["1920","Doro G.A.","2","E"],
+["1920","Doro G.A.","2","G"],
+["2021","Doro G.A.","3","E"],
+["2021","Doro G.A.","3","G"],
+["2021","Doro G.A.","4","F"],
+["1516","Atzori P.","5","C"],
+["1516","Atzori P.","4","C"],
+["1516","Atzori P.","3","C"],
+["1516","Atzori P.","5","D"],
+["1516","Atzori P.","4","D"],
+["1516","Flore F.","2","B"],
+["1516","Flore F.","1","G"],
+["1516","Flore F.","1","B"],
+["1617","Flore F.","3","B"],
+["1617","Flore F.","2","B"],
+["1617","Flore F.","2","G"],
+["1617","Flore F.","1","G"],
+["1617","Flore F.","1","B"],
+["1617","Flore F.","5","C"],
+["1718","Flore F.","4","B"],
+["1718","Flore F.","3","B"],
+["1718","Flore F.","3","G"],
+["1718","Flore F.","2","B"],
+["1718","Flore F.","2","G"],
+["1819","Flore F.","5","B"],
+["1819","Flore F.","4","B"],
+["1819","Flore F.","3","G"],
+["1819","Flore F.","4","G"],
+["1920","Flore F.","1","G"],
+["1920","Flore F.","5","B"],
+["1920","Flore F.","4","G"],
+["1920","Flore F.","5","G"],
+["2021","Flore F.","1","G"],
+["2021","Flore F.","1","B"],
+["2021","Flore F.","2","B"],
+["2021","Flore F.","2","G"],
+["2021","Flore F.","5","G"],
+["2122","Flore F.","1","G"],
+["2122","Flore F.","2","G"],
+["2122","Flore F.","3","G"],
+["2122","Flore F.","2","B"],
+["2122","Flore F.","3","B"],
+["2223","Flore F.","4","G"],
+["2223","Flore F.","2","G"],
+["2223","Flore F.","3","G"],
+["2223","Flore F.","3","B"],
+["2324","Flore F.","4","G"],
+["2324","Flore F.","5","G"],
+["2324","Flore F.","3","G"],
+["2324","Flore F.","4","B"],
+["2425","Flore F.","4","G"],
+["2425","Flore F.","5","G"],
+["2425","Flore F.","3","N"],
+["2425","Flore F.","5","B"],
+["2526","Flore F.","2","G"],
+["2526","Flore F.","5","G"],
+["2526","Flore F.","4","N"],
+["2526","Flore F.","2","F"],
+["1516","Fois L.","1","F"],
+["1516","Fois L.","4","F"],
+["1516","Fois L.","3","E"],
+["1516","Fois L.","5","G"],
+["1617","Fois L.","2","F"],
+["1617","Fois L.","4","E"],
+["1617","Fois L.","5","F"],
+["1617","Fois L.","1","F"],
+["1718","Fois L.","3","F"],
+["1718","Fois L.","3","E"],
+["1718","Fois L.","5","E"],
+["1718","Fois L.","1","M"],
+["1819","Fois L.","4","F"],
+["1819","Fois L.","4","E"],
+["1819","Fois L.","3","H"],
+["1819","Fois L.","5","C"],
+["1920","Fois L.","5","F"],
+["1920","Fois L.","5","E"],
+["1920","Fois L.","4","H"],
+["1920","Fois L.","3","M"],
+["1516","Gulinati B.","2","F"],
+["1516","Gulinati B.","3","F"],
+["1516","Gulinati B.","2","C"],
+["1516","Gulinati B.","1","C"],
+["1516","Gulinati B.","2","A"],
+["1516","Gulinati B.","5","F"],
+["1617","Gulinati B.","2","C"],
+["1617","Gulinati B.","4","F"],
+["1617","Gulinati B.","3","F"],
+["1617","Gulinati B.","3","C"],
+["1718","Gulinati B.","3","C"],
+["1718","Gulinati B.","5","F"],
+["1718","Gulinati B.","4","F"],
+["1718","Gulinati B.","4","C"],
+["1819","Gulinati B.","4","C"],
+["1819","Gulinati B.","5","F"],
+["1819","Gulinati B.","3","I"],
+["1819","Gulinati B.","1","C"],
+["1920","Gulinati B.","1","C"],
+["1920","Gulinati B.","2","C"],
+["1920","Gulinati B.","4","C"],
+["1920","Gulinati B.","3","C"],
+["1920","Gulinati B.","5","C"],
+["1920","Gulinati B.","4","I"],
+["2021","Gulinati B.","2","M"],
+["2021","Gulinati B.","1","C"],
+["2021","Gulinati B.","2","C"],
+["2021","Gulinati B.","3","C"],
+["2021","Gulinati B.","4","C"],
+["2021","Gulinati B.","5","C"],
+["2021","Gulinati B.","5","I"],
+["2122","Gulinati B.","1","M"],
+["2122","Gulinati B.","1","C"],
+["2122","Gulinati B.","2","C"],
+["2122","Gulinati B.","3","C"],
+["2122","Gulinati B.","4","C"],
+["2122","Gulinati B.","5","C"],
+["2122","Gulinati B.","3","M"],
+["2223","Gulinati B.","1","C"],
+["2223","Gulinati B.","2","C"],
+["2223","Gulinati B.","4","C"],
+["2223","Gulinati B.","5","C"],
+["2223","Gulinati B.","4","M"],
+["2223","Gulinati B.","2","M"],
+["2324","Gulinati B.","5","C"],
+["2324","Gulinati B.","5","M"],
+["2324","Gulinati B.","3","M"],
+["2324","Gulinati B.","3","A"],
+["2324","Gulinati B.","2","A"],
+["2324","Gulinati B.","2","C"],
+["2425","Gulinati B.","3","E"],
+["2425","Gulinati B.","1","A"],
+["2425","Gulinati B.","3","A"],
+["2425","Gulinati B.","4","A"],
+["2425","Gulinati B.","4","M"],
+["2526","Gulinati B.","4","E"],
+["2526","Gulinati B.","2","A"],
+["2526","Gulinati B.","4","A"],
+["2526","Gulinati B.","5","A"],
+["2526","Gulinati B.","5","M"],
+["1516","Pazzola A.","3","B"],
+["1516","Pazzola A.","3","A"],
+["1516","Pazzola A.","5","B"],
+["1516","Pazzola A.","5","A"],
+["1516","Pazzola A.","4","A"],
+["1516","Pazzola A.","1","E"],
+["1617","Pazzola A.","4","B"],
+["1617","Pazzola A.","4","A"],
+["1617","Pazzola A.","3","A"],
+["1718","Pazzola A.","5","B"],
+["1718","Pazzola A.","1","B"],
+["1718","Pazzola A.","1","C"],
+["2122","Camboni","1","O"],
+["2122","Camboni","2","I"],
+["2122","Camboni","1","I"],
+["2122","Camboni","3","I"],
+["2223","Camboni","5","E"],
+["2223","Camboni","1","I"],
+["2223","Camboni","3","I"],
+["2223","Camboni","2","I"],
+["2223","Camboni","1","F"],
+["2021","Melis F.","2","H"],
+["2021","Melis F.","4","I"],
+["2021","Melis F.","5","F"],
+["2122","Melis F.","3","H"],
+["2122","Melis F.","2","H"],
+["2122","Melis F.","4","B"],
+["2122","Melis F.","5","H"],
+["2223","Melis F.","3","H"],
+["2223","Melis F.","4","H"],
+["2223","Melis F.","5","B"],
+["2324","Saba","2","N"],
+["2324","Saba","1","C"],
+["2324","Saba","2","B"],
+["2425","Dore","1","F"],
+["2425","Dore","1","G"],
+["2324","Chieti","2","F"],
+["2324","Chieti","5","H"],
+["2324","Gnani B.","1","L"],
+["2324","Gnani B.","2","E"],
+["2324","Gnani B.","1","E"],
+["2324","Gnani B.","1","G"],
+["2425","Gnani B.","2","L"],
+["2425","Gnani B.","1","E"],
+["2425","Gnani B.","1","H"],
+["2425","Gnani B.","1","B"],
+["2526","Marongiu P.","3","L"],
+["2526","Marongiu P.","1","G"],
+["2425","Marongiu P.","3","C"],
+["2425","Marongiu P.","2","G"],
+["2526","Pintus G.","3","G"],
+["2526","Pintus G.","1","H"],
+["2526","Melas G.","1","A"],
+["2526","Melas G.","1","E"],
+["2526","Melas G.","1","F"],
+["2526","Pau M.","4","I"],
+["2526","Pau M.","4","C"],
+["2526","Pau M.","3","C"],
+["2526","Sanna G.","2","E"],
+["2425","Sanna G.","2","E"],
+["2526","Sanna G.","1","C"],
+["2425","Sanna G.","3","I"],
+["2425","Sanna G.","2","C"],
+["2526","Sanna G.","2","C"],
+["2526","Sanna G.","1","B"],
+["2425","Sanna G.","1","C"],
+["2526","Sanna G.","2","I"],
+["2425","Sanna G.","1","I"],
+["2425","Manca I.","5","H"],
+["2425","Manca I.","4","H"],
+["2526","Manca I.","5","H"],
+["2526","Manca I.","3","H"],
+["2425","Manca I.","5","C"],
+["2425","Manca I.","2","H"],
+["2526","Manca I.","2","H"],
+["2324","Manca I.","4","C"],
+["2324","Manca I.","1","H"],
+["2324","Manca I.","4","H"],
+["2324","Manca I.","3","H"],
+["2223","Manca I.","2","O"],
+["2223","Manca I.","5","H"],
+["2223","Manca I.","2","H"],
+["2223","Manca I.","3","C"],
+["1819","Cuccuru M.","3","B"],
+["1819","Cuccuru M.","1","H"],
+["1819","Cuccuru M.","1","G"],
+["1920","Cuccuru M.","0","0"],
+["1920","Cuccuru M.","3","B"],
+["1920","Cuccuru M.","3","D"],
+["2021","Cuccuru M.","4","B"],
+["2021","Cuccuru M.","4","D"],
+["2021","Cuccuru M.","1","H"],
+["2122","Cuccuru M.","1","B"],
+["2122","Cuccuru M.","5","B"],
+["2122","Cuccuru M.","5","D"],
+["2223","Cuccuru M.","2","B"],
+["2223","Cuccuru M.","4","B"],
+["2223","Cuccuru M.","1","N"],
+["2324","Cuccuru M.","3","B"],
+["2324","Cuccuru M.","3","I"],
+["2324","Cuccuru M.","5","B"],
+["2425","Cuccuru M.","4","B"],
+["2425","Cuccuru M.","4","I"],
+["2425","Cuccuru M.","3","B"],
+["2526","Cuccuru M.","4","B"],
+["2526","Cuccuru M.","5","B"],
+["2526","Cuccuru M.","5","I"],
+["2021","Stacca D.","5","H"],
+["2021","Stacca D.","1","F"],
+["2021","Stacca D.","1","E"],
+["2021","Stacca D.","3","I"],
+["2122","Stacca D.","1","E"],
+["2122","Stacca D.","1","N"],
+["2122","Stacca D.","2","E"],
+["2122","Stacca D.","4","I"],
+["2223","Stacca D.","3","E"],
+["2223","Stacca D.","1","E"],
+["2223","Stacca D.","2","N"],
+["2223","Stacca D.","2","E"],
+["2324","Stacca D.","3","E"],
+["2324","Stacca D.","3","N"],
+["2324","Stacca D.","4","E"],
+["2324","Stacca D.","4","A"],
+["2425","Stacca D.","4","E"],
+["2425","Stacca D.","4","N"],
+["2425","Stacca D.","5","E"],
+["2425","Stacca D.","5","A"],
+["2526","Stacca D.","5","E"],
+["2526","Stacca D.","5","N"],
+["2526","Stacca D.","3","E"],
+["1920","Scarpa A.","0","0"],
+["1920","Scarpa A.","0","0"],
+["1920","Scarpa A.","1","H"],
+["1920","Scarpa A.","3","I"],
+["2122","Scarpa A.","1","F"],
+["2122","Scarpa A.","5","F"],
+["2122","Scarpa A.","4","G"],
+["2122","Scarpa A.","5","I"],
+["2223","Scarpa A.","1","H"],
+["2223","Scarpa A.","2","F"],
+["2223","Scarpa A.","4","I"],
+["2223","Scarpa A.","5","G"],
+["2324","Scarpa A.","1","F"],
+["2324","Scarpa A.","2","H"],
+["2324","Scarpa A.","3","F"],
+["2324","Scarpa A.","4","I"],
+["2324","Scarpa A.","5","I"],
+["2425","Scarpa A.","2","F"],
+["2425","Scarpa A.","3","H"],
+["2425","Scarpa A.","4","F"],
+["2425","Scarpa A.","5","I"],
+["2526","Scarpa A.","2","B"],
+["2526","Scarpa A.","3","F"],
+["2526","Scarpa A.","4","H"],
+["2526","Scarpa A.","5","F"],
+["1617","Piras M.","5","D"],
+["1617","Piras M.","1","C"],
+["1617","Piras M.","0","0"],
+["1617","Piras M.","4","C"],
+["1617","Piras M.","0","0"],
+["1617","Piras M.","1","D"],
+["1718","Piras M.","1","G"],
+["1718","Piras M.","2","C"],
+["1718","Piras M.","2","A"],
+["1718","Piras M.","5","C"],
+["1718","Piras M.","1","D"],
+["1718","Piras M.","2","D"],
+["1819","Piras M.","1","D"],
+["1819","Piras M.","2","D"],
+["1819","Piras M.","2","G"],
+["1819","Piras M.","2","C"],
+["1819","Piras M.","3","C"],
+["1819","Piras M.","3","A"],
+["1920","Piras M.","3","G"],
+["1920","Piras M.","4","A"],
+["1920","Piras M.","1","M"],
+["1920","Piras M.","2","M"],
+["1920","Piras M.","2","D"],
+["2021","Piras M.","4","G"],
+["2021","Piras M.","5","A"],
+["2021","Piras M.","3","M"],
+["2021","Piras M.","3","D"],
+["2122","Piras M.","5","G"],
+["2122","Piras M.","1","L"],
+["2122","Piras M.","4","M"],
+["2122","Piras M.","4","D"],
+["2223","Piras M.","1","G"],
+["2223","Piras M.","1","L"],
+["2223","Piras M.","2","L"],
+["2223","Piras M.","5","M"],
+["2223","Piras M.","5","D"],
+["2324","Piras M.","2","G"],
+["2324","Piras M.","2","L"],
+["2324","Piras M.","3","L"],
+["2324","Piras M.","1","B"],
+["2425","Piras M.","3","G"],
+["2425","Piras M.","4","L"],
+["2425","Piras M.","3","L"],
+["2425","Piras M.","2","B"],
+["2526","Piras M.","4","G"],
+["2526","Piras M.","5","L"],
+["2526","Piras M.","4","L"],
+["2526","Piras M.","3","B"],
+["1718","DelPin B.","2","F"],
+["1718","DelPin B.","1","A"],
+["1718","DelPin B.","0","0"],
+["1718","DelPin B.","1","F"],
+["1819","DelPin B.","1","F"],
+["1819","DelPin B.","2","F"],
+["1819","DelPin B.","3","F"],
+["1819","DelPin B.","2","A"],
+["1920","DelPin B.","2","F"],
+["1920","DelPin B.","3","A"],
+["1920","DelPin B.","4","F"],
+["2021","DelPin B.","3","F"],
+["2021","DelPin B.","4","A"],
+["2021","DelPin B.","1","A"],
+["2122","DelPin B.","3","F"],
+["2122","DelPin B.","2","F"],
+["2122","DelPin B.","4","F"],
+["2122","DelPin B.","5","A"],
+["2223","DelPin B.","5","F"],
+["2223","DelPin B.","3","F"],
+["2223","DelPin B.","4","F"],
+["2223","DelPin B.","5","I"],
+["2324","DelPin B.","5","F"],
+["2324","DelPin B.","4","F"],
+["2324","DelPin B.","1","M"],
+["2324","DelPin B.","5","A"],
+["2324","DelPin B.","1","A"],
+["2425","DelPin B.","5","F"],
+["2425","DelPin B.","3","F"],
+["2425","DelPin B.","2","M"],
+["2425","DelPin B.","1","M"],
+["2425","DelPin B.","2","A"],
+["2425","DelPin B.","2","I"],
+["2526","DelPin B.","4","F"],
+["2526","DelPin B.","1","M"],
+["2526","DelPin B.","2","M"],
+["2526","DelPin B.","3","M"],
+["2526","DelPin B.","3","A"],
+["2526","DelPin B.","3","I"],
+["1617","Nieddu L.","1","H"],
+["1617","Nieddu L.","1","I"],
+["1718","Nieddu L.","1","H"],
+["1718","Nieddu L.","1","I"],
+["1718","Nieddu L.","2","H"],
+["1718","Nieddu L.","2","I"],
+["1718","Nieddu L.","1","L"],
+["1819","Nieddu L.","1","M"],
+["1819","Nieddu L.","1","I"],
+["1819","Nieddu L.","2","H"],
+["1819","Nieddu L.","2","I"],
+["1819","Nieddu L.","2","M"],
+["1920","Nieddu L.","2","H"],
+["1920","Nieddu L.","1","I"],
+["1920","Nieddu L.","3","H"],
+["1920","Nieddu L.","2","I"],
+["2021","Nieddu L.","4","H"],
+["2021","Nieddu L.","1","I"],
+["2021","Nieddu L.","3","H"],
+["2021","Nieddu L.","2","I"],
+["2122","Nieddu L.","4","H"],
+["2122","Nieddu L.","4","E"],
+["2122","Nieddu L.","5","E"],
+["2122","Nieddu L.","1","H"],
+["1617","Abis P.","5","A"],
+["1617","Abis P.","3","E"],
+["1617","Abis P.","1","E"],
+["1617","Abis P.","2","E"],
+["1718","Abis P.","5","A"],
+["1718","Abis P.","4","A"],
+["1718","Abis P.","2","E"],
+["1718","Abis P.","1","E"],
+["1819","Abis P.","3","E"],
+["1819","Abis P.","2","E"],
+["1819","Abis P.","1","A"],
+["1819","Abis P.","5","A"],
+["1920","Abis P.","4","E"],
+["1920","Abis P.","3","E"],
+["1920","Abis P.","2","A"],
+["1920","Abis P.","1","A"],
+["2021","Abis P.","5","E"],
+["2021","Abis P.","4","E"],
+["2021","Abis P.","3","A"],
+["2021","Abis P.","2","A"],
+["2122","Abis P.","4","A"],
+["2122","Abis P.","3","A"],
+["2122","Abis P.","2","A"],
+["2122","Abis P.","1","A"],
+["2223","Abis P.","5","A"],
+["2223","Abis P.","4","A"],
+["2223","Abis P.","3","A"],
+["2223","Abis P.","2","A"],
+["2223","Abis P.","1","A"],
+["2223","Abis P.","1","B"],
+["1819","Fresu E.","1","E"],
+["1819","Fresu E.","1","L"],
+["1819","Fresu E.","2","L"],
+["1819","Fresu E.","1","B"],
+["1819","Fresu E.","2","B"],
+["1920","Fresu E.","1","L"],
+["1920","Fresu E.","2","L"],
+["1920","Fresu E.","3","L"],
+["1920","Fresu E.","2","B"],
+["1920","Fresu E.","1","B"],
+["2021","Fresu E.","4","L"],
+["2021","Fresu E.","2","L"],
+["2021","Fresu E.","3","L"],
+["2021","Fresu E.","3","B"],
+["2122","Fresu E.","4","L"],
+["2122","Fresu E.","5","L"],
+["2122","Fresu E.","3","L"],
+["2223","Fresu E.","5","L"],
+["2223","Fresu E.","2","P"],
+["2223","Fresu E.","4","L"],
+["2324","Fresu E.","5","L"],
+["2324","Fresu E.","3","P"],
+["2324","Fresu E.","1","I"],
+["2324","Fresu E.","2","I"],
+]; 
+
+const datiAnni = {
+"Flore F.": { nascita: 1960, pensione: "2027" },
+"Gulinati B.": { nascita: 1961, pensione: "2028" },
+"Scarpa A.": { nascita: 1965, pensione: "2032" },
+"Angius L.": { nascita: 1963, pensione: "2030" },
+"Cuccuru M.": { nascita: 1971, pensione: "2038" },
+"Piras M.": { nascita: 1971, pensione: "2038" },
+"DelPin B.": { nascita: 1972, pensione: "2039" },
+"Pintus G.": { nascita: 1976, pensione: "2043" },
+"Melas G.": { nascita: 1977, pensione: "2044" },
+"Pau A.": { nascita: 1981, pensione: "2048" },
+"Manca I.": { nascita: 1984, pensione: "2051" },
+"Stacca D.": { nascita: 1986, pensione: "2053" },
+"Atzori P.": { nascita: 1952, pensione: "2016" },
+"Pazzola A.": { nascita: 1952, pensione: "2018" },
+"Fois L.": { nascita: 1953, pensione: "2020" },
+"Gnani B.": { nascita: 1972, pensione: "2039" },
+"Sanna G.": { nascita: 1967, pensione: "2034" },
+};
+
+const datiDocenti = {
+"Flore F.": { classi: 14},
+"Gulinati B.": { classi: 20},
+"Scarpa A.": { classi: 10},
+"Angius L.": { classi: 19},
+"Cuccuru M.": { classi: 11},
+"Piras M.": { classi: 15},
+"DelPin B.": { classi: 15},
+"Pintus G.": { classi: 2},
+"Melas G.": { classi: 3},
+"Pau M.": { classi: 3},
+"Manca I.": { classi: 7},
+"Stacca D.": { classi: 9},
+"Sanna G.": { classi: 8},
+"Atzori P.": { classi: 5},
+"Pazzola A.": { classi: 9},
+"Fois L.": { classi: 9},
+"Gnani B.": { classi: 7},
+"Marongiu P.": { classi: 4},
+"Nieddu L.": { classi: 14},
+"Abis P.": { classi: 13},
+"Fresu E.": { classi: 10},
+"Doro G.A.": { classi: 3},
+"Camboni": { classi: 7},
+"Melis F.": { classi: 6},
+"Chieti": { classi: 2},
+"Saba": { classi: 3},
+"Dore": { classi: 2},
+};
+
+const partTime = [
+["Flore F.", "1516", "7"],
+["Atzori P.", "1516", "15"],
+["Pazzola A.", "1617", "9"],
+["Nieddu L.", "1617", "5"],
+["Pazzola A.", "1718", "9"],
+["DelPin B.", "1718", "9"],
+["Cuccuru M.", "1819", "9"],
+["Cuccuru M.", "1920", "9"],
+["Scarpa A.", "1920", "6"],
+["Cuccuru M.", "2021", "9"],
+["Melis F.", "2021", "12"],
+["Cuccuru M.", "2122", "9"],
+["Cuccuru M.", "2223", "9"],
+["Cuccuru M.", "2324", "9"],
+["Saba", "2324", "9"],
+["Chieti", "2324", "9"],
+["Cuccuru M.", "2425", "9"],
+["Dore", "2425", "6"],
+["Cuccuru M.", "2526", "9"],
+["Marongiu P.", "2425", "9"],
+["Marongiu P.", "2526", "9"],
+["Melas G.", "2526", "10"],
+["Pintus G.", "2526", "8"],
+["Pau M.", "2526", "9"],
+];
+
+function generaAnni() {
+    const anni = [];
+    for (let i = 1923; i <= 2025; i++) {
+        let next = (i + 1).toString().slice(-2);
+        anni.push(i + "/" + next);
+    }
+    return anni;
+}
+
+const anni = generaAnni();
+
+function convertiAnno(codice){
+    let inizio = "20" + codice.substring(0,2);
+    let fine = codice.substring(2);
+    return inizio + "/" + fine;
+}
+
+function convertiAnnoCodice(annoTesto) {
+    let parts = annoTesto.split("/");
+    return parts[0].slice(-2) + parts[1].slice(-2);
+}
+
+function caricaDocentiDivisi() {
+    const attuali = document.getElementById("docenteAttuali");
+    const storici = document.getElementById("docenteStorici");
+    const ex = document.getElementById("docenteEx");
+
+    attuali.innerHTML = "";
+    storici.innerHTML = "";
+    ex.innerHTML = "";
+
+    const esclusi = []; // Eventuali docenti da escludere
+
+    const nomi = [...new Set(dati.map(d => d[1]))].filter(nome => !esclusi.includes(nome));
+    nomi.sort();
+
+    nomi.forEach(nome => {
+        const anniInsegnati = new Set(dati.filter(d => d[1] === nome).map(d => convertiAnno(d[0])));
+        const haClasse2025 = dati.some(d => d[1] === nome && convertiAnno(d[0]) === "2025/26");
+
+        const option = document.createElement("option");
+        option.value = nome;
+        option.textContent = nome;
+
+        if (haClasse2025) {
+            attuali.appendChild(option);
+        } else if (anniInsegnati.size >= 4) {
+            storici.appendChild(option);
+        } else {
+            ex.appendChild(option);
+        }
+    });
+}
+
+function isScienzeApplicate(sezione, annoClasse, codiceAnno) {
+    const sezioniApplicate = ["E","F","G","H","L","N","O","P"];
+    // Eccezione: la 5F del 2015/16 NON è scienze applicate
+    if (annoClasse === 5 && sezione === "F" && codiceAnno === "1516") {
+        return false;
+    }
+    return sezioniApplicate.includes(sezione);
+}
+
+function calcolaOre(annoClasse, sezione, codiceAnno) {
+    const isApplicate = isScienzeApplicate(sezione, annoClasse, codiceAnno);
+    
+    if (!isApplicate) {
+        // Tradizionale
+        if (annoClasse === 1 || annoClasse === 2) return 2;
+        if (annoClasse >= 3 && annoClasse <= 5) return 3;
+    } else {
+        // Scienze applicate
+        if (annoClasse === 1) return 3;
+        if (annoClasse === 2) return 4;
+        if (annoClasse >= 3 && annoClasse <= 5) return 5;
+    }
+    return 0;
+}
+
+function coloraClasse(cella, annoClasse, sezione, codiceAnno) {
+    // --- CONTROLLO PER CLASSE INVISIBILE ---
+    // Se l'anno classe è 0 (quindi il testo sarà 00=0), coloriamo di bianco
+    if (annoClasse === 0 || annoClasse === "0") {
+        cella.style.color = "white";
+        cella.style.backgroundColor = "white"; // Per sicurezza, uniforme allo sfondo
+        return; // Interrompiamo qui la funzione
+    }
+
+    // --- LOGICA COLORI STANDARD ---
+    cella.style.fontWeight = "bold";
+    cella.style.fontSize = "14px";
+
+    const isApplicate = isScienzeApplicate(sezione, annoClasse, codiceAnno);
+
+    if (!isApplicate) {
+        // Tradizionale
+        if (annoClasse === 1 || annoClasse === 2) {
+            cella.style.color = "#E3BE19"; // Giallo Scuro/Senape
+        } else {
+            cella.style.color = "#E66410"; // Arancione Scuro
+        }
+    } else {
+        // Scienze applicate
+        if (annoClasse === 1) {
+            cella.style.color = "#CF19BB"; // Lilla/Viola
+        } else if (annoClasse === 2) {
+            cella.style.color = "#0BB328"; // Verde
+        } else {
+            cella.style.color = "#1479CC"; // Blu
+        }
+    }
+}
+function costruisciTabella() {
+    const body = document.getElementById("tableBody");
+    body.innerHTML = "";
+    anni.forEach(anno => {
+        let row = document.createElement("tr");
+        // Ora gli spazi per le classi sono 7 (dalla colonna 3 alla 9)
+        row.innerHTML = `
+            <td class="year-col">${anno}</td>
+            <td class="small-col"></td>
+            <td class="small-col"></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+        `;
+        body.appendChild(row);
+    });
+}
+
+function aggiornaMiniTabella(docente) {
+    let t = [0, 0, 0, 0, 0, 0]; // Indice 1-5 per Tradizionale
+    let a = [0, 0, 0, 0, 0, 0]; // Indice 1-5 per Applicate
+
+    dati.forEach(d => {
+        if (d[1] !== docente) return;
+
+        const codiceAnno = d[0];
+        const annoClasse = parseInt(d[2]);
+        const sezione = d[3];
+
+        if (annoClasse < 1 || annoClasse > 5) return;
+
+        const isApplicate = isScienzeApplicate(sezione, annoClasse, codiceAnno);
+        if (isApplicate) {
+            a[annoClasse]++;
+        } else {
+            t[annoClasse]++;
+        }
+    });
+
+    for (let i = 1; i <= 5; i++) {
+        document.getElementById(`t${i}`).textContent = t[i] > 0 ? t[i] : "";
+        document.getElementById(`a${i}`).textContent = a[i] > 0 ? a[i] : "";
+    }
+}
+
+function calcolaMassimiPerSezione(){
+    const tutteSezioni = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P"];
+    let risultato = {};
+
+    tutteSezioni.forEach(sez => {
+        let oreDocenti = {};
+
+        dati.forEach(d => {
+            const docente = d[1];
+            const codiceAnno = d[0];
+            const annoClasse = parseInt(d[2]); 
+            const sezione = d[3];
+
+            if(sezione === sez){
+                if(!oreDocenti[docente]){
+                    oreDocenti[docente] = 0;
+                }
+                oreDocenti[docente] += calcolaOre(annoClasse, sezione, codiceAnno);
+            }
+        });
+
+        let maxOre = 0;
+        let docenteMax = null;
+
+        Object.keys(oreDocenti).forEach(doc => {
+            if(oreDocenti[doc] > maxOre){
+                maxOre = oreDocenti[doc];
+                docenteMax = doc;
+            }
+        });
+
+        risultato[sez] = {
+            docente: docenteMax,
+            ore: maxOre
+        };
+    });
+
+    return risultato;
+}
+
+function ordinaSezioniPerOre(docente) {
+    const tutteSezioni = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P"];
+    let orePerSezione = {};
+    tutteSezioni.forEach(s => orePerSezione[s] = 0);
+
+    dati.forEach(d => {
+        if (d[1] === docente) {
+            const codiceAnno = d[0];
+            const annoClasse = parseInt(d[2]);
+            const sezione = d[3];
+
+            orePerSezione[sezione] += calcolaOre(annoClasse, sezione, codiceAnno);
+        }
+    });
+
+    let conOre = [];
+    let senzaOre = [];
+
+    tutteSezioni.forEach(s => {
+        if (orePerSezione[s] > 0) conOre.push(s);
+        else senzaOre.push(s);
+    });
+
+    conOre.sort((a,b) => orePerSezione[b] - orePerSezione[a]);
+    senzaOre.sort();
+
+    return [...conOre, ...senzaOre];
+}
+
+function aggiornaRigaSezioni(docente){
+    const rigaSezioni = document.getElementById("rigaSezioni");
+    const rigaOre = document.getElementById("rigaOre");
+
+    rigaSezioni.innerHTML = "";
+    rigaOre.innerHTML = "";
+
+    const sezioniOrdinate = ordinaSezioniPerOre(docente);
+    const massimi = calcolaMassimiPerSezione();
+
+    sezioniOrdinate.forEach(sez => {
+        let oreTotali = 0;
+
+        dati.forEach(d => {
+            if(d[1] === docente && d[3] === sez){
+                oreTotali += calcolaOre(parseInt(d[2]), sez, d[0]);
+            }
+        });
+
+        const tdSez = document.createElement("td");
+        tdSez.textContent = sez;
+
+        const tdOre = document.createElement("td");
+        tdOre.textContent = oreTotali > 0 ? oreTotali : "";
+        tdOre.classList.add("valore-docente");
+
+        if(oreTotali > 0){
+            tdSez.style.fontWeight = "bold";
+            tdSez.style.fontSize = "14px";
+        }
+
+        if(massimi[sez].docente === docente && oreTotali > 0){
+            tdSez.style.backgroundColor = "#ffb6c1"; 
+            tdSez.style.fontWeight = "bold";
+
+            tdOre.style.backgroundColor = "#ffb6c1";
+            tdOre.style.fontWeight = "bold";
+        }
+
+        rigaSezioni.appendChild(tdSez);
+        rigaOre.appendChild(tdOre);
+    });
+}
+
+function aggiornaOreClassiStatiche(docente) {
+    let oreTradizionale = 0, oreApplicate = 0;
+    let oreBiennio = 0, oreTriennio = 0;
+
+    dati.forEach(d => {
+        if(d[1] !== docente) return; 
+
+        const codiceAnno = d[0];
+        const annoClasse = parseInt(d[2]);
+        const sezione = d[3];
+
+        const isApplicate = isScienzeApplicate(sezione, annoClasse, codiceAnno);
+        const ore = calcolaOre(annoClasse, sezione, codiceAnno);
+
+        // Divisione Tradizionale / Scienze Applicate
+        if (isApplicate) oreApplicate += ore;
+        else oreTradizionale += ore;
+
+        // Divisione Biennio / Triennio
+        if (annoClasse === 1 || annoClasse === 2) oreBiennio += ore;
+        if (annoClasse >= 3 && annoClasse <= 5) oreTriennio += ore;
+    });
+
+    document.getElementById("oreTradizionale").textContent = oreTradizionale;
+    document.getElementById("oreApplicate").textContent = oreApplicate;
+    document.getElementById("oreBiennio").textContent = oreBiennio;
+    document.getElementById("oreTriennio").textContent = oreTriennio;
+}
+
+function aggiornaOrePerAnno(docente) {
+    const rows = document.querySelectorAll("#tableBody tr");
+
+    rows.forEach(r => {
+        const anno = r.cells[0].textContent.trim();
+        let oreAnno = 0;
+
+        // Le celle delle classi ora vanno da 3 a 9 (7 celle)
+        for(let i = 3; i <= 9; i++){
+            const cella = r.cells[i];
+            if(!cella) continue;
+
+            let testo = cella.textContent.trim();
+            if(testo === "") continue;
+
+            let match = testo.match(/=(\d+)$/);
+            if(match) oreAnno += parseInt(match[1]);
+        }
+
+        if(oreAnno === 0) return;
+
+        let maxOre = 18; 
+        const pt = partTime.find(p => p[0] === docente && p[1] === convertiAnnoCodice(anno));
+        if(pt) maxOre = parseInt(pt[2]);
+
+        let oreDisp = (oreAnno < maxOre) ? maxOre - oreAnno : 0;
+
+        if(r.cells[1]) r.cells[1].textContent = oreAnno;
+        if(r.cells[2]) r.cells[2].textContent = oreDisp;
+    });
+}
+
+function aggiornaRiepilogoOre() {
+    const rows = document.querySelectorAll("#tableBody tr");
+    let totaleOreDisp = 0;
+
+    rows.forEach(r => {
+        const cellaDisp = r.cells[2];
+        if(cellaDisp && cellaDisp.textContent.trim() !== ""){
+            totaleOreDisp += parseInt(cellaDisp.textContent);
+        }
+    });
+
+    document.getElementById("oreDisp").textContent = totaleOreDisp;
+
+    const oreBiennio = parseInt(document.getElementById("oreBiennio").textContent) || 0;
+    const oreTriennio = parseInt(document.getElementById("oreTriennio").textContent) || 0;
+
+    const numeroOre = oreBiennio + oreTriennio + totaleOreDisp;
+    document.getElementById("numeroOre").textContent = numeroOre;
+}
+
+function aggiornaAnniLiceo(docente) {
+    const anniConClasse = new Set();
+    dati.forEach(d => {
+        if(d[1] === docente) {
+            anniConClasse.add(convertiAnno(d[0]));
+        }
+    });
+    document.getElementById("anniLiceo").textContent = anniConClasse.size;
+}
+function evidenziaContinuita() {
+    const rows = document.querySelectorAll("#tableBody tr");
+    const classiContinuita = [];
+
+    for (let col = 3; col <= 9; col++) {
+        for (let r = 0; r < rows.length - 4; r++) {
+            let celle = [];
+            let sezione = null;
+            let valida = false;
+
+            for (let k = 0; k < 5; k++) {
+                let cella = rows[r + k].cells[col];
+                if (!cella) break;
+
+                let testo = cella.textContent.trim();
+
+                // Match tipo 1A, 2B ecc
+                let match = testo.match(/^(\d)([A-Z])/);
+
+                if (k === 0) {
+                    // Deve partire da una prima
+                    if (!match || parseInt(match[1]) !== 1) break;
+                    sezione = match[2];
+                    celle.push(cella);
+                } else if (k === 4) {
+                    // Deve finire con una quinta della stessa sezione
+                    if (match && parseInt(match[1]) === 5 && match[2] === sezione) {
+                        celle.push(cella);
+                        valida = true;
+                    }
+                } else {
+                    // Celle intermedie: tutto permesso (vuoto, 0, oppure stessa sezione)
+                    if (match) {
+                        if (match[2] !== sezione) break;
+                    }
+                    celle.push(cella);
+                }
+            }
+
+            if (valida) {
+                celle.forEach((c, i) => {
+                    c.style.backgroundColor = "#ffd6d6";
+                    c.style.borderLeft = "1px solid #cc0000";
+                    c.style.borderRight = "1px solid #cc0000";
+
+                    if (i === 0) c.style.borderTop = "1px solid #cc0000";
+                    if (i === 4) c.style.borderBottom = "1px solid #cc0000";
+
+                    // 🔥 Nasconde 00=0
+                    if (c.textContent.trim() === "00=0") {
+                        c.style.color = "#ffd6d6"; // stesso colore dello sfondo
+                    }
+                });
+
+                let annoInizio = rows[r].cells[0].textContent;
+                let annoStart = parseInt(annoInizio.split("/")[0]);
+
+                classiContinuita.push({ annoStart, sezione });
+            }
+        }
+    }
+
+// ... codice precedente ...
+    
+    const cella = document.getElementById("elencoClassi");
+    let testo = "";
+
+    classiContinuita.sort((a, b) => a.annoStart - b.annoStart);
+
+    let baseSize = 14;
+    let riduzione = 0;
+    
+    // Controlla se ci sono più di 4 classi
+    if (classiContinuita.length > 4) {
+        // 🔥 MODIFICA QUI: Togliamo 1.5px o 2px per ogni classe oltre la quarta
+        riduzione = (classiContinuita.length - 4) * 1.5; 
+    }
+    
+    // 🔥 MODIFICA QUI: Abbassiamo il limite minimo a 9px (o 8px) per dargli spazio per rimpicciolirsi
+    let fontSize = Math.max(9, baseSize - Math.floor(riduzione));
+
+    // Debug: apri la console (F12) per vedere esattamente che dimensione sta applicando
+    console.log("Classi trovate:", classiContinuita.length, "- Font size applicato:", fontSize + "px");
+
+    classiContinuita.forEach((c, i) => {
+        let annoEnd = c.annoStart + 5;
+        let parteTesto = `<b>(${c.annoStart}-${annoEnd})${c.sezione}</b>`;
+
+        testo += parteTesto;
+
+        if (i < classiContinuita.length - 1) testo += ", ";
+        if ((i + 1) % 3 === 0) testo += "<br>";
+    });
+
+    cella.innerHTML = testo;
+    cella.style.fontSize = fontSize + "px";
+    cella.style.fontWeight = "normal";
+    cella.style.lineHeight = "1.4em";
+}
+function contaClassi(docente){
+    const datiDoc = datiDocenti[docente];
+    document.getElementById("numeroClassi").textContent = datiDoc ? datiDoc.classi : "";
+}
+
+function contaClassiQuinte(docente){
+    let count = 0;
+
+    dati.forEach(d => {
+        if(d[1] !== docente) return;
+
+        const annoClasse = parseInt(d[2]);
+        if(annoClasse === 5){
+            count++;
+        }
+    });
+
+    document.getElementById("numeroClassiQuinte").textContent = count;
+}
+function popolaTabella(docente) {
+    const rows = document.querySelectorAll("#tableBody tr");
+
+    // 1. Reset iniziale della tabella
+    rows.forEach(r => {
+        for(let i=1; i<=9; i++) {
+            if(r.cells[i]) {
+                r.cells[i].innerHTML = "";
+                r.cells[i].style = ""; 
+            }
+        }
+    });
+
+    // 2. Filtriamo i dati del docente
+    let datiDocente = dati.filter(d => d[1] === docente);
+    
+    // 3. Otteniamo la lista degli anni in cui il docente ha insegnato, ordinati dal più vecchio
+    const anniInsegnamento = [...new Set(datiDocente.map(d => d[0]))].sort();
+
+    // Questo registro terrà traccia di quale colonna (3-9) è assegnata a ogni "ciclo" (coorteId)
+    const registroColonne = {}; 
+
+    // 4. Ciclo principale: elaboriamo un ANNO alla volta
+    anniInsegnamento.forEach(codiceAnno => {
+        const targetAnnoTesto = convertiAnno(codiceAnno);
+        const row = Array.from(rows).find(r => r.cells[0].textContent === targetAnnoTesto);
+        if (!row) return;
+
+        // Estraiamo tutte le classi di questo specifico anno
+        const classiDiQuestAnno = datiDocente.filter(d => d[0] === codiceAnno).map(d => {
+            const annoClasse = parseInt(d[2]);
+            const sezione = d[3];
+            const annoScolastico = parseInt(targetAnnoTesto.split("/")[0]);
+            // ID unico del ciclo: Anno in cui la classe era in 1^ + Sezione
+            const coorteId = (annoScolastico - (annoClasse - 1)) + "_" + sezione;
+            return { ...d, annoClasse, sezione, coorteId };
+        });
+
+        // --- DIVISIONE IN DUE GRUPPI ---
+        let continuita = [];
+        let nuoveClassi = [];
+
+        classiDiQuestAnno.forEach(c => {
+            if (registroColonne[c.coorteId] !== undefined) {
+                continuita.push(c); // Ciclo già iniziato negli anni precedenti
+            } else {
+                nuoveClassi.push(c); // Ciclo nuovo per questo docente
+            }
+        });
+
+        // --- PASSAGGIO 1: Inseriamo prima le CONTINUITÀ ---
+        // Usano la colonna che era stata assegnata loro l'anno scorso
+        continuita.forEach(c => {
+            const colIndex = registroColonne[c.coorteId];
+            const ore = calcolaOre(c.annoClasse, c.sezione, codiceAnno);
+            row.cells[colIndex].textContent = `${c.annoClasse}${c.sezione}=${ore}`;
+            coloraClasse(row.cells[colIndex], c.annoClasse, c.sezione, codiceAnno);
+        });
+
+        // --- PASSAGGIO 2: Inseriamo le NUOVE CLASSI (solo nei posti rimasti liberi) ---
+        nuoveClassi.forEach(c => {
+            // Cerchiamo la prima cella vuota da sinistra a destra (colonne 3-9)
+            for (let i = 3; i <= 9; i++) {
+                if (row.cells[i].textContent === "") {
+                    const ore = calcolaOre(c.annoClasse, c.sezione, codiceAnno);
+                    row.cells[i].textContent = `${c.annoClasse}${c.sezione}=${ore}`;
+                    coloraClasse(row.cells[i], c.annoClasse, c.sezione, codiceAnno);
+                    
+                    // Registriamo questa colonna per il futuro del ciclo
+                    registroColonne[c.coorteId] = i;
+                    break; 
+                }
+            }
+        });
+    });
+}
+function vaiAdAnnoFinale(){
+    const rows = document.querySelectorAll("#tableBody tr");
+    rows.forEach(r=>{
+        if(r.cells[0].textContent === "2025/26"){
+            r.scrollIntoView({block:"start"});
+        }
+    });
+}
+
+function impostaAltezzaRighe(){
+    const container = document.querySelector(".scroll-part");
+    const altezza = container.clientHeight;
+    const altezzaRiga = altezza / 12;
+
+    const rows = document.querySelectorAll("#tableBody tr");
+    rows.forEach(r=>{
+        r.style.height = altezzaRiga + "px";
+    });
+}
+
+function caricaDocenti() {
+    caricaDocentiDivisi();
+
+    const docentePredefinito = "Gulinati B.";
+    const menuIds = ["docenteAttuali", "docenteStorici", "docenteEx"];
+    let trovato = false;
+
+    // Cerca Gulinati B. in tutti i menu a tendina
+    for (let id of menuIds) {
+        const select = document.getElementById(id);
+        if (!select) continue;
+
+        for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === docentePredefinito) {
+                select.selectedIndex = i;
+                
+                // Determina il tipo in base all'ID della select trovata
+                let tipo = id === "docenteAttuali" ? "attuali" : 
+                           id === "docenteStorici" ? "storici" : "ex";
+
+                caricaDocente(tipo);
+                trovato = true;
+                break;
+            }
+        }
+        if (trovato) break;
+    }
+
+    // Fallback: se Gulinati B. non fosse presente, carica il primo degli Attuali
+    if (!trovato && document.getElementById("docenteAttuali").options.length > 0) {
+        document.getElementById("docenteAttuali").selectedIndex = 0;
+        caricaDocente('attuali');
+    }
+}
+
+function mostraDocentePopup(testo) { const overlay = document.createElement('div'); overlay.style.position = 'fixed'; overlay.style.top = 0; overlay.style.left = 0; overlay.style.width = '100%'; overlay.style.height = '100%'; overlay.style.backgroundColor = 'rgba(0,0,0,0.5)'; overlay.style.display = 'flex'; overlay.style.alignItems = 'center'; overlay.style.justifyContent = 'center'; overlay.style.zIndex = 1000; const popup = document.createElement('div'); popup.innerHTML = testo; popup.style.backgroundColor = '#fff'; popup.style.padding = '20px'; popup.style.borderRadius = '8px'; popup.style.boxShadow = '0 0 10px rgba(0,0,0,0.5)'; popup.style.maxWidth = '400px'; popup.style.textAlign = 'center'; popup.style.fontSize = '16px'; popup.style.lineHeight = '1.5'; popup.style.cursor = 'default'; overlay.appendChild(popup); document.body.appendChild(overlay); overlay.addEventListener('click', () => overlay.remove()); popup.addEventListener('click', e => e.stopPropagation()); }
+
+function aggiungiPopup(docente) {
+
+    // Sezioni e Ore (UGUALE)
+    const tdSezioni = document.querySelectorAll("#rigaSezioni td");
+    const tdOre = document.querySelectorAll("#rigaOre td");
+
+    tdSezioni.forEach((td, i) => {
+        const newTd = td.cloneNode(true);
+        td.parentNode.replaceChild(newTd, td);
+
+        newTd.addEventListener("click", () => {
+            const ore = parseInt(tdOre[i].textContent) || 0;
+            const rosa = newTd.style.backgroundColor === "rgb(255, 182, 193)";
+
+            if (ore === 0) {
+                mostraDocentePopup(`Il docente <b>${docente}</b> non ha mai insegnato nella sezione <b>${newTd.textContent}</b>`);
+            } else if (rosa) {
+                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
+            } else {
+                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore nella sezione <b>${newTd.textContent}</b>`);
+            }
+        });
+    });
+
+    tdOre.forEach((td, i) => {
+        const newTd = td.cloneNode(true);
+        td.parentNode.replaceChild(newTd, td);
+        newTd.addEventListener("click", () => tdSezioni[i].click());
+    });
+
+    // ANNO NASCITA
+    const annoNascita = document.getElementById("annoNascita");
+    const newAnnoNascita = annoNascita.cloneNode(true);
+    annoNascita.parentNode.replaceChild(newAnnoNascita, annoNascita);
+
+    newAnnoNascita.addEventListener("click", () => {
+        if (newAnnoNascita.textContent && newAnnoNascita.textContent !== "-") {
+            mostraDocentePopup(`Il docente <b>${docente}</b> è nato nel <b>${newAnnoNascita.textContent}</b>`);
+        } else {
+            mostraDocentePopup(`L'anno di nascita del docente <b>${docente}</b>non à ancora stato registrato`);
+        }
+    });
+
+    // ANNO PENSIONE
+    const annoPensione = document.getElementById("annoPensione");
+    const newAnnoPensione = annoPensione.cloneNode(true);
+    annoPensione.parentNode.replaceChild(newAnnoPensione, annoPensione);
+
+    newAnnoPensione.addEventListener("click", () => {
+        if (!newAnnoPensione.textContent || newAnnoPensione.textContent === "-") {
+            mostraDocentePopup(`L'anno di pensione del docente <b>${docente}</b>non à ancora stato registrato`);
+        } else {
+            const anno = parseInt(newAnnoPensione.textContent);
+            if (anno < 2026) {
+                mostraDocentePopup(`Il docente <b>${docente}</b> è andato in pensione nel <b>${anno}</b>`);
+            } else {
+                mostraDocentePopup(`Si stima che il docente <b>${docente}</b> andra in pensione nel <b>${anno}</b>`);
+            }
+        }
+    });
+
+    // CONTINUITÀ (1 → 5)
+    const classiContinuita = document.getElementById("elencoClassi");
+    const newClassi = classiContinuita.cloneNode(true);
+    classiContinuita.parentNode.replaceChild(newClassi, classiContinuita);
+
+    newClassi.addEventListener("click", () => {
+        if (!newClassi.textContent.trim()) {
+            mostraDocentePopup(`Il docente <b>${docente}</b> non ha portato alcuna classe dalla 1 alla 5`);
+        } else {
+            mostraDocentePopup(`Il docente <b>${docente}</b> ha portato le seguenti classi dalla 1 alla 5: <b>${newClassi.textContent}</b>`);
+        }
+    });
+
+    // RIGA PRINCIPALE (NUOVA LOGICA)
+    const celle = [
+        "anniLiceo",
+        "numeroOre",
+        "oreBiennio",
+        "oreTriennio",
+        "numeroClassi",
+        "numeroClassiQuinte",
+        "oreTradizionale",
+        "oreApplicate"
+    ];
+
+    celle.forEach(id => {
+        const td = document.getElementById(id);
+        if (!td) return;
+
+        const newTd = td.cloneNode(true);
+        td.parentNode.replaceChild(newTd, td);
+
+        newTd.addEventListener("click", () => {
+            const valore = parseInt(newTd.textContent) || 0;
+            let msg = "";
+
+            switch(id){
+                case "anniLiceo":
+                    msg = `il docente <b>${docente}</b> ha insegnato al liceo per <b>${valore}</b> anni`;
+                    break;
+
+                case "numeroOre":
+                    msg = `Il docente <b>${docente}</b> ha insegnato al liceo per un totale di <b>${valore}</b> ore`;
+                    break;
+
+                case "oreBiennio":
+                    msg = valore === 0 
+                        ? `Il docente <b>${docente}</b> non ha mai insegnato al biennio`
+                        : `il docente <b>${docente}</b> ha insegnato al biennio per un totale di <b>${valore}</b> ore`;
+                    break;
+
+                case "oreTriennio":
+                    msg = valore === 0 
+                        ? `Il docente <b>${docente}</b> non ha mai insegnato al triennio`
+                        : `il docente <b>${docente}</b> ha insegnato al triennio per un totale di <b>${valore}</b> ore`;
+                    break;
+
+                case "numeroClassi":
+                    msg = `il docente <b>${docente}</b> ha insegnato in <b>${valore}</b> classi totali`;
+                    break;
+
+                case "numeroClassiQuinte":
+                    msg = valore === 0 
+                        ? `Il docente <b>${docente}</b> non ha mai insegnato in quinta`
+                        : `il docente <b>${docente}</b> ha insegnato in <b>${valore}</b> classi quinte`;
+                    break;
+
+                case "oreTradizionale":
+                    msg = valore === 0 
+                        ? `Il docente <b>${docente}</b> non ha mai insegnato nell'indirizzo Scientifico Tradzionale`
+                        : `Il docente <b>${docente}</b> ha insegnato nell'indirizzo Scientifco Tradzionale per un totale di <b>${valore}</b> ore`;
+                    break;
+
+                case "oreApplicate":
+                    msg = valore === 0 
+                        ? `Il docente <b>${docente}</b> non ha mai insegnato nell'indirizzo Scientifico opzione Scienze Applicate`
+                        : `Il docente <b>${docente}</b> ha insegnato nell'indirizzo Scientifco opzione Scienze Applicate per un totale di <b>${valore}</b> ore`;
+                    break;
+            }
+
+            mostraDocentePopup(`${msg}`);
+        });
+    });
+    const righeMini = document.querySelectorAll(".mini-table tr");
+    righeMini.forEach((riga, rowIndex) => {
+        const newRiga = riga.cloneNode(true);
+        riga.parentNode.replaceChild(newRiga, riga);
+        newRiga.querySelectorAll("td").forEach((td, i) => {
+            td.addEventListener("click", () => {
+                let rawText = td.textContent.trim().replace(/\s+/g, "");
+                const ordine = ["prima", "seconda", "terza", "quarta", "quinta"][i];
+                const regex = /^(\d+)(?:\+(\d+)([A-Z]{2}))?$/i;
+                const match = rawText.match(regex);
+                let mainCount = 0;
+                let potenziamento = 0;
+                let tipoPot = "";
+                if (match) {
+                    mainCount = parseInt(match[1]);
+                    if (match[2] && match[3]) {
+                        potenziamento = parseInt(match[2]);
+                        tipoPot = match[3].toUpperCase();
+                    }
+                }
+
+                let materia;
+
+if(rowIndex === 0) materia = "Scienze Naturali al Tradizionale";
+if(rowIndex === 1) materia = "Scienze Naturali al Scienze Applicate";
+if(rowIndex === 2) materia = "Storia";
+                if (mainCount === 0 && potenziamento === 0) {
+                    mostraDocentePopup(`Il docente <b>${docente}</b> non ha mai insegnato il programma di ${materia} della classe <b>${ordine}</b>`);
+                } else if (potenziamento > 0) {
+                    mostraDocentePopup(`Il docente <b>${docente}</b> ha insegnato <b>${mainCount}</b> volte il programma di ${materia} della classe <b>${ordine}</b>, più <b>${potenziamento}</b> ore di potenziamento ${tipoPot}`);
+                } else {
+                    mostraDocentePopup(`Il docente <b>${docente}</b> ha insegnato <b>${mainCount}</b> volte il programma di ${materia} della classe <b>${ordine}</b>`);
+                }
+            });
+        });
+    });
+    // ORE DISPONIBILI
+    const oreDisp = document.getElementById("oreDisp");
+    const newOreDisp = oreDisp.cloneNode(true);
+    oreDisp.parentNode.replaceChild(newOreDisp, oreDisp);
+
+    newOreDisp.addEventListener("click", () => {
+        const valore = parseInt(newOreDisp.textContent) || 0;
+
+        if(valore === 0){
+            mostraDocentePopup(`Il docenete <b>${docente}</b> non ha mai integrarto le sue ore totali con altre a disposizione`);
+        } else {
+            mostraDocentePopup(`il docente <b>${docente}</b> ha integrato le sue ore con <b>${valore}</b> ore a disposizione`);
+        }
+    });
+}
+
+function aggiungiPopupTabella(docente){
+    const rows = document.querySelectorAll("#tableBody tr");
+
+    rows.forEach(r => {
+        const cellOre = r.cells[1]; // colonna ore totali
+        const cellDisp = r.cells[2]; // colonna ore a disposizione
+        const anno = r.cells[0].textContent;
+
+        if(!cellOre || !cellDisp) return;
+
+        const newOre = cellOre.cloneNode(true);
+        const newDisp = cellDisp.cloneNode(true);
+
+        cellOre.parentNode.replaceChild(newOre, cellOre);
+        cellDisp.parentNode.replaceChild(newDisp, cellDisp);
+
+        function mostraPopup(){
+            const z = parseInt(newOre.textContent);
+            const w = parseInt(newDisp.textContent) || 0;
+            if(!z) return;
+
+            if(w === 0){
+                mostraDocentePopup(
+                    `Nell'anno scolastico <b>${anno}</b>, il docente <b>${docente}</b> ha insegnato per <b>${z}</b> ore settimanali`
+                );
+            } else {
+                mostraDocentePopup(
+                    `Nell'anno scolastico <b>${anno}</b>, il docente <b>${docente}</b> ha insegnato per <b>${z}</b> ore settimanali e ha integrato le sue ore con <b>${w}</b> ore a disposizione`
+                );
+            }
+        }
+
+        newOre.addEventListener("click", mostraPopup);
+        newDisp.addEventListener("click", mostraPopup);
+    });
+}
+
+function caricaDocente(tipo) {
+    let selectId = "";
+    if (tipo === 'attuali') selectId = "docenteAttuali";
+    else if (tipo === 'storici') selectId = "docenteStorici";
+    else if (tipo === 'ex') selectId = "docenteEx";
+
+    const select = document.getElementById(selectId);
+    if(select.selectedIndex === -1) return;
+    
+    const docente = select.value;
+
+    // Resetta le altre select
+    ["docenteAttuali", "docenteStorici", "docenteEx"].forEach(id => {
+        if(id !== selectId) document.getElementById(id).selectedIndex = -1;
+    });
+
+    // Aggiorna anagrafica
+       const info = datiAnni[docente] || { nascita: "-", pensione: "-" };
+
+document.getElementById("annoNascita").textContent = info.nascita || "-";
+document.getElementById("annoPensione").textContent = info.pensione || "-";
+
+    costruisciTabella();
+    popolaTabella(docente);
+    aggiornaRigaSezioni(docente);
+    aggiornaOreClassiStatiche(docente);
+    aggiornaMiniTabella(docente);
+    aggiornaAnniLiceo(docente);
+    contaClassi(docente)
+    contaClassiQuinte(docente);
+    aggiornaOrePerAnno(docente);
+    aggiornaRiepilogoOre();
+    evidenziaContinuita();
+    aggiungiPopup(docente) 
+    impostaAltezzaRighe();
+    vaiAdAnnoFinale();
+aggiungiPopupTabella(docente);
+}
+
+// Avvio
+window.onload = function() {
+    costruisciTabella();
+    caricaDocenti();
+};
+</script>
+</body>
+</html>

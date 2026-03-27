@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Assegnazione docenti Storia/Filosofia</title>
+
+<style>
+body{
+font-family:Arial;
+text-align:center;
+background:#eef2f7;
+}
+
+table{
+margin:25px auto;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid black;
+width:120px;
+height:60px;
+}
+
+.box{
+height:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:14px;
+}
+/* popup */
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 0 20px rgba(0,0,0,0.25);
+z-index:1000;
+max-width:400px;
+line-height:1.5;
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+z-index:999;
+}.nome{
+padding:2px 6px;
+border-radius:6px;
+display:inline-block;
+}
+.giallo{background:#ffe066;}
+.arancio{background:#ffb347;}
+
+.hl-purple{background:#c77dff;color:white;}
+.hl-blue{background:#4dabf7;color:white;}
+.hl-white{background:#ffffff;}
+
+button{
+padding:8px 18px;
+margin:5px;
+font-size:15px;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- POPUP -->
+<div id="popupOverlay" class="overlay" style="display:none;">
+  <div class="popup">
+    <div id="popupContent"></div>
+    <br>
+    <button onclick="chiudiPopup()">Chiudi</button>
+  </div>
+</div>
+<h2>Assegnazione docenti Storia e Filosofia</h2>
+
+<select id="anno"></select>
+<br><br>
+
+<button onclick="carica()">Conferma</button>
+<button onclick="history.back()">← Pagina precedente</button>
+
+<table id="tab">
+
+<tr>
+<th rowspan="2"></th>
+<th colspan="2">Classi terze</th>
+<th colspan="2">Classi quarte</th>
+<th colspan="2">Classi quinte</th>
+</tr>
+
+<tr>
+<th>Filosofia</th>
+<th>Storia</th>
+<th>Filosofia</th>
+<th>Storia</th>
+<th>Filosofia</th>
+<th>Storia</th>
+</tr>
+
+</table>
+
+<script>
+
+/* MENU ANNI */
+let select=document.getElementById("anno");
+
+for(let a=2025;a>=1923;a--){
+let opt=document.createElement("option");
+let short1=(a+"").slice(2);
+let short2=((a+1)+"").slice(2);
+let prefisso=(a>=1900 && a<=1999)?"9":"";
+opt.value=prefisso+short1+short2;
+opt.textContent=a+"/"+(a+1);
+select.appendChild(opt);
+}
+
+/* selezione automatica 2526 */
+select.value="2526";
+
+/* SEZIONI */
+let sezioni=["A","B","C","D","E","F","G","H","I","L","M","N","O","P"];
+let tradizionale=["A","B","C","D","I","M"];
+
+/* ====== DATI ====== */
+let DATI = [
+["1516","Dongu M.G.","SF","5","f"],
+["1516","Dongu M.G.","SF","3","c"],
+["1516","Dongu M.G.","SF","3","f"],
+["1516","Dongu M.G.","P","4","e"],
+["1516","Dongu M.G.","S","4","c"],
+["1516","Manunta F.","SF","5","c"],
+["1516","Manunta F.","P","4","f"],
+["1516","Pes S.","SF","5","g"],
+["1516","Pes S.","SF","5","d"],
+["1516","Pes S.","SF","3","e"],
+["1516","Pes S.","P","4","d"],
+["1516","Pes S.","S","3","d"],
+["1516","Pinna M.","SF","5","a"],
+["1516","Pinna M.","SF","4","a"],
+["1516","Pinna M.","SF","3","a"],
+["1516","Pinna M.","S","4","f"],
+["1516","Tanda F.","SF","5","b"],
+["1516","Tanda F.","SF","3","b"],
+["1516","Tanda F.","P","4","c"],
+["1516","Tanda F.","P","3","d"],
+["1516","Tanda F.","S","4","d"],
+["1516","Pintus S.","S","4","e"],
+["1617","Dongu M.G.","SF","3","c"],
+["1617","Dongu M.G.","SF","4","c"],
+["1617","Dongu M.G.","SF","4","f"],
+["1617","Dongu M.G.","SF","5","e"],
+["1617","Monagheddu R.","SF","5","a"],
+["1617","Monagheddu R.","SF","5","f"],
+["1617","Monagheddu R.","S","4","d"],
+["1617","Pes S.","SF","3","e"],
+["1617","Pes S.","SF","3","d"],
+["1617","Pes S.","SF","4","e"],
+["1617","Pes S.","SF","5","d"],
+["1617","Pinna M.","SF","3","f"],
+["1617","Pinna M.","SF","4","a"],
+["1617","Pinna M.","SF","3","a"],
+["1617","Tanda F.","SF","5","c"],
+["1617","Tanda F.","SF","3","b"],
+["1617","Tanda F.","P","4","d"],
+["1617","Tanda F.","SF","4","b"],
+["1718","Dongu M.G.","SF","5","c"],
+["1718","Dongu M.G.","SF","4","c"],
+["1718","Dongu M.G.","SF","4","f"],
+["1718","Dongu M.G.","SF","5","f"],
+["1718","Sechi I.","S","3","g"],
+["1718","Monagheddu R.","S","3","f"],
+["1718","Monagheddu R.","S","3","d"],
+["1718","Pes S.","SF","3","e"],
+["1718","Pes S.","SF","4","d"],
+["1718","Pes S.","SF","4","e"],
+["1718","Pes S.","SF","5","e"],
+["1718","Pinna M.","SF","3","a"],
+["1718","Pinna M.","SF","4","a"],
+["1718","Pinna M.","SF","5","a"],
+["1718","Tanda F.","SF","5","b"],
+["1718","Tanda F.","SF","3","b"],
+["1718","Tanda F.","P","5","d"],
+["1718","Tanda F.","SF","4","b"],
+["1718","Sale A.","SF","3","c"],
+["1718","Sale A.","P","3","d"],
+["1718","Sale A.","P","3","f"],
+["1718","Sale A.","P","3","g"],
+["1718","Sale A.","S","5","d"],
+["1819","Dongu M.G.","SF","5","c"],
+["1819","Dongu M.G.","SF","3","c"],
+["1819","Dongu M.G.","S","4","c"],
+["1819","Dongu M.G.","SF","5","f"],
+["1819","Sechi I.","S","4","g"],
+["1819","Pintus S.","S","3","e"],
+["1819","Scanu M.C.","S","3","i"],
+["1819","Monagheddu R.","P","3","e"],
+["1819","Monagheddu R.","SF","3","g"],
+["1819","Monagheddu R.","S","4","f"],
+["1819","Monagheddu R.","P","4","g"],
+["1819","Pes S.","SF","3","h"],
+["1819","Pes S.","SF","5","d"],
+["1819","Pes S.","SF","4","e"],
+["1819","Pes S.","SF","5","e"],
+["1819","Pinna M.","SF","3","a"],
+["1819","Pinna M.","P","4","f"],
+["1819","Pinna M.","S","3","f"],
+["1819","Pinna M.","SF","5","a"],
+["1819","Tanda F.","SF","5","b"],
+["1819","Tanda F.","SF","3","b"],
+["1819","Tanda F.","P","3","d"],
+["1819","Tanda F.","SF","4","b"],
+["1819","Sale A.","SF","4","a"],
+["1819","Sale A.","SF","4","d"],
+["1819","Sale A.","P","4","c"],
+["1819","Sale A.","S","3","d"],
+["1819","Cuccu M.","P","3","f"],
+["1819","Cuccu M.","P","3","i"],
+["1920","Dongu M.G.","SF","5","c"],
+["1920","Dongu M.G.","SF","3","c"],
+["1920","Dongu M.G.","S","3","m"],
+["1920","Dongu M.G.","SF","4","c"],
+["1920","Arru D.","SF","4","h"],
+["1920","Arru D.","S","4","a"],
+["1920","Arru D.","P","3","h"],
+["1920","Arru D.","S","4","d"],
+["1920","Arru D.","P","3","d"],
+["1920","Arru D.","S","3","a"],
+["1920","Monagheddu R.","S","5","g"],
+["1920","Monagheddu R.","SF","3","g"],
+["1920","Monagheddu R.","SF","4","g"],
+["1920","Monagheddu R.","S","3","h"],
+["1920","Pes S.","SF","3","e"],
+["1920","Pes S.","SF","4","i"],
+["1920","Pes S.","SF","4","e"],
+["1920","Pes S.","P","4","a"],
+["1920","Pes S.","SF","5","e"],
+["1920","Marizzu M.","SF","5","f"],
+["1920","Marizzu M.","SF","4","f"],
+["1920","Marizzu M.","SF","3","f"],
+["1920","Marizzu M.","SF","3","l"],
+["1920","Marizzu M.","P","5","g"],
+["1920","Tanda F.","SF","5","b"],
+["1920","Tanda F.","SF","3","b"],
+["1920","Tanda F.","SF","3","i"],
+["1920","Tanda F.","P","4","d"],
+["1920","Sale A.","SF","5","a"],
+["1920","Sale A.","SF","5","d"],
+["1920","Sale A.","P","3","m"],
+["1920","Sale A.","S","3","d"],
+["1920","Sale A.","P","3","a"],
+["2021","Dongu M.G.","SF","5","c"],
+["2021","Dongu M.G.","SF","3","c"],
+["2021","Dongu M.G.","S","4","m"],
+["2021","Dongu M.G.","SF","4","c"],
+["2021","Arru D.","SF","4","h"],
+["2021","Arru D.","S","4","a"],
+["2021","Arru D.","P","4","d"],
+["2021","Arru D.","SF","5","a"],
+["2021","Arru D.","S","5","d"],
+["2021","Monagheddu R.","SF","5","g"],
+["2021","Monagheddu R.","SF","3","g"],
+["2021","Monagheddu R.","SF","4","g"],
+["2021","Monagheddu R.","S","3","f"],
+["2021","Pes S.","SF","3","e"],
+["2021","Pes S.","SF","5","i"],
+["2021","Pes S.","SF","4","e"],
+["2021","Pes S.","P","4","a"],
+["2021","Pes S.","SF","5","e"],
+["2021","Marizzu M.","SF","5","f"],
+["2021","Marizzu M.","SF","4","f"],
+["2021","Marizzu M.","SF","4","l"],
+["2021","Arghittu S.","SF","5","h"],
+["2021","Arghittu S.","SF","4","i"],
+["2021","Arghittu S.","SF","3","i"],
+["2021","Arghittu S.","S","3","a"],
+["2021","Sale A.","SF","4","b"],
+["2021","Sale A.","SF","3","b"],
+["2021","Sale A.","SF","3","m"],
+["2021","Sale A.","P","4","m"],
+["2021","Franco","P","3","a"],
+["2021","Franco","SF","3","h"],
+["2021","Lubinu P.","P","5","d"],
+["2021","Lubinu P.","S","4","d"],
+["2021","Lubinu P.","P","3","f"],
+["2021","Lubinu P.","SF","3","l"],
+["2021","Lubinu P.","SF","3","d"],
+["2122","Dongu M.G.","SF","5","c"],
+["2122","Dongu M.G.","SF","3","c"],
+["2122","Dongu M.G.","S","4","m"],
+["2122","Dongu M.G.","SF","4","c"],
+["2122","Arru D.","SF","5","h"],
+["2122","Arru D.","SF","3","d"],
+["2122","Arru D.","P","3","b"],
+["2122","Arru D.","SF","5","d"],
+["2122","Arru D.","S","3","a"],
+["2122","Monagheddu R.","S","3","b"],
+["2122","Monagheddu R.","SF","3","l"],
+["2122","Serra A.","SF","4","g"],
+["2122","Serra A.","SF","5","e"],
+["2122","Pes S.","SF","3","e"],
+["2122","Pes S.","SF","5","a"],
+["2122","Pes S.","SF","4","e"],
+["2122","Pes S.","SF","4","a"],
+["2122","Pes S.","P","3","a"],
+["2122","Marizzu M.","SF","5","f"],
+["2122","Marizzu M.","SF","4","f"],
+["2122","Marizzu M.","SF","5","l"],
+["2122","Marizzu M.","S","3","f"],
+["2122","Marizzu M.","S","3","m"],
+["2122","Arghittu S.","SF","5","i"],
+["2122","Arghittu S.","SF","4","i"],
+["2122","Arghittu S.","SF","3","i"],
+["2122","Arghittu S.","P","3","f"],
+["2122","Arghittu S.","P","3","m"],
+["2122","Sale A.","SF","5","b"],
+["2122","Sale A.","SF","4","b"],
+["2122","Sale A.","SF","5","m"],
+["2122","Sale A.","P","4","m"],
+["2122","Serra A.","SF","4","d"],
+["2122","Serra A.","SF","4","h"],
+["2122","Ladu E.","SF","5","g"],
+["2122","Ladu E.","SF","4","l"],
+["2122","Ladu E.","SF","3","h"],
+["2122","Ladu E.","SF","3","g"],
+["2223","Dongu M.G.","SF","5","c"],
+["2223","Dongu M.G.","SF","4","c"],
+["2223","Dongu M.G.","P","3","c"],
+["2223","Dongu M.G.","SF","5","m"],
+["2223","Arru D.","SF","4","b"],
+["2223","Arru D.","SF","3","d"],
+["2223","Arru D.","SF","3","i"],
+["2223","Monagheddu R.","P","4","f"],
+["2223","Monagheddu R.","S","4","i"],
+["2223","Monagheddu R.","SF","4","l"],
+["2223","Serra A.","SF","3","h"],
+["2223","Serra A.","SF","5","h"],
+["2223","Serra A.","SF","4","h"],
+["2223","Serra A.","SF","3","a"],
+["2223","Pes S.","SF","5","e"],
+["2223","Pes S.","SF","5","a"],
+["2223","Pes S.","SF","4","e"],
+["2223","Pes S.","SF","4","a"],
+["2223","Melas A.","SF","5","f"],
+["2223","Melas A.","SF","4","d"],
+["2223","Melas A.","SF","3","f"],
+["2223","Melas A.","S","3","e"],
+["2223","Melas A.","S","4","f"],
+["2223","Arghittu S.","SF","5","i"],
+["2223","Arghittu S.","SF","5","d"],
+["2223","Arghittu S.","P","4","i"],
+["2223","Arghittu S.","SF","4","m"],
+["2223","Sale A.","SF","5","b"],
+["2223","Sale A.","SF","3","b"],
+["2223","Sale A.","SF","4","g"],
+["2223","Sale A.","P","3","g"],
+["2223","Dolce C.","SF","5","g"],
+["2223","Dolce C.","SF","5","l"],
+["2223","Dolce C.","S","3","c"],
+["2223","Dolce C.","S","3","g"],
+["2223","Dolce C.","P","3","e"],
+["2324","Dongu M.G.","SF","5","c"],
+["2324","Dongu M.G.","SF","4","c"],
+["2324","Dongu M.G.","P","3","p"],
+["2324","Dongu M.G.","SF","3","m"],
+["2324","Arru D.","SF","5","b"],
+["2324","Arru D.","SF","4","d"],
+["2324","Arru D.","SF","4","i"],
+["2324","Monagheddu R.","S","5","f"],
+["2324","Monagheddu R.","S","5","l"],
+["2324","Monagheddu R.","SF","3","l"],
+["2324","Monagheddu R.","S","3","f"],
+["2324","Monagheddu R.","S","3","n"],
+["2324","Serra A.","SF","3","h"],
+["2324","Serra A.","SF","5","h"],
+["2324","Serra A.","SF","4","h"],
+["2324","Serra A.","SF","4","a"],
+["2324","Pes S.","SF","5","e"],
+["2324","Pes S.","SF","5","a"],
+["2324","Pes S.","SF","3","e"],
+["2324","Pes S.","SF","3","a"],
+["2324","Melas A.","SF","5","d"],
+["2324","Melas A.","SF","4","e"],
+["2324","Melas A.","SF","4","f"],
+["2324","Melas A.","P","3","f"],
+["2324","Melas A.","P","5","f"],
+["2324","Arghittu S.","SF","5","i"],
+["2324","Arghittu S.","SF","5","m"],
+["2324","Arghittu S.","P","3","d"],
+["2324","Arghittu S.","P","3","i"],
+["2324","Arghittu S.","P","3","n"],
+["2324","Sale A.","SF","4","b"],
+["2324","Sale A.","SF","3","b"],
+["2324","Sale A.","SF","5","g"],
+["2324","Sale A.","P","4","g"],
+["2324","Floris F.","SF","3","g"],
+["2324","Floris F.","S","3","d"],
+["2324","Floris F.","S","3","i"],
+["2324","Floris F.","P","5","l"],
+["2324","Floris F.","S","4","g"],
+["2324","Floris F.","S","3","p"],
+["2425","Dongu M.G.","SF","5","c"],
+["2425","Dongu M.G.","SF","3","c"],
+["2425","Dongu M.G.","P","4","p"],
+["2425","Dongu M.G.","SF","4","m"],
+["2425","Arru D.","SF","3","g"],
+["2425","Arru D.","SF","5","d"],
+["2425","Arru D.","SF","5","i"],
+["2425","Monagheddu R.","S","4","f"],
+["2425","Monagheddu R.","P","3","f"],
+["2425","Monagheddu R.","P","4","l"],
+["2425","Monagheddu R.","S","4","n"],
+["2425","Monagheddu R.","S","3","n"],
+["2425","Monagheddu R.","S","3","i"],
+["2425","Serra A.","P","3","h"],
+["2425","Serra A.","SF","3","l"],
+["2425","Serra A.","SF","4","h"],
+["2425","Serra A.","S","4","l"],
+["2425","Serra A.","P","5","a"],
+["2425","Pes S.","SF","4","e"],
+["2425","Pes S.","SF","4","a"],
+["2425","Pes S.","SF","3","e"],
+["2425","Pes S.","SF","3","a"],
+["2425","Melas A.","SF","3","d"],
+["2425","Melas A.","SF","5","e"],
+["2425","Melas A.","SF","5","f"],
+["2425","Melas A.","P","4","f"],
+["2425","Melas A.","S","3","f"],
+["2425","Arghittu S.","P","4","n"],
+["2425","Arghittu S.","P","3","i"],
+["2425","Arghittu S.","SF","4","d"],
+["2425","Arghittu S.","SF","4","i"],
+["2425","Arghittu S.","P","3","n"],
+["2425","Sale A.","SF","4","b"],
+["2425","Sale A.","SF","3","b"],
+["2425","Sale A.","SF","5","b"],
+["2425","Sale A.","S","5","a"],
+["2425","Floris F.","SF","4","g"],
+["2425","Floris F.","SF","5","g"],
+["2425","Cherchi","SF","5","h"],
+["2425","Angius S.","S","3","h"],
+["2425","Angius S.","S","4","p"],
+["2526","Dongu M.G.","SF","4","c"],
+["2526","Dongu M.G.","SF","3","m"],
+["2526","Dongu M.G.","P","5","p"],
+["2526","Dongu M.G.","SF","5","m"],
+["2526","Arru D.","SF","3","g"],
+["2526","Arru D.","SF","4","g"],
+["2526","Arru D.","S","3","i"],
+["2526","Arru D.","S","3","d"],
+["2526","Arru D.","S","5","g"],
+["2526","Monagheddu R.","S","5","f"],
+["2526","Monagheddu R.","P","5","l"],
+["2526","Monagheddu R.","P","4","f"],
+["2526","Monagheddu R.","S","4","n"],
+["2526","Monagheddu R.","S","4","i"],
+["2526","Monagheddu R.","P","3","f"],
+["2526","Monagheddu R.","P","3","h"],
+["2526","Serra A.","SF","4","h"],
+["2526","Serra A.","SF","3","b"],
+["2526","Serra A.","SF","4","l"],
+["2526","Serra A.","S","5","l"],
+["2526","Serra A.","P","3","c"],
+["2526","Pes S.","SF","4","e"],
+["2526","Pes S.","SF","4","a"],
+["2526","Pes S.","SF","5","e"],
+["2526","Pes S.","SF","5","a"],
+["2526","Melas A.","SF","4","d"],
+["2526","Melas A.","SF","5","d"],
+["2526","Melas A.","P","3","d"],
+["2526","Melas A.","P","5","f"],
+["2526","Melas A.","S","4","f"],
+["2526","Arghittu S.","P","4","n"],
+["2526","Arghittu S.","P","3","i"],
+["2526","Arghittu S.","SF","5","n"],
+["2526","Arghittu S.","SF","5","i"],
+["2526","Arghittu S.","P","4","i"],
+["2526","Sale A.","SF","5","b"],
+["2526","Sale A.","SF","4","b"],
+["2526","Sale A.","SF","3","a"],
+["2526","Sale A.","P","3","e"],
+["2526","Pala M.","SF","3","l"],
+["2526","Pala M.","P","5","g"],
+["2526","Pala M.","S","5","p"],
+["2526","Ladu E.","SF","5","h"],
+["2526","Ladu E.","S","3","c"],
+["2526","Ladu E.","S","3","e"],
+["2526","Ladu E.","S","3","f"],
+["2526","Ladu E.","S","3","h"],
+];
+/* ================== */
+
+/* CREA TABELLA */
+let tab=document.getElementById("tab");
+
+for(let s of sezioni){
+let tr=document.createElement("tr");
+let th=document.createElement("th");
+th.textContent=s;
+tr.appendChild(th);
+
+for(let i=0;i<6;i++){
+let td=document.createElement("td");
+let box=document.createElement("div");
+box.className="box";
+td.appendChild(box);
+tr.appendChild(td);
+}
+
+tab.appendChild(tr);
+}
+
+/* COSTRUZIONE SISTEMA HIGHLIGHT */
+let anniDocente={};
+let assegnazioni=new Set();
+
+DATI.forEach(r=>{
+let [anno,prof,mat,classe,sez]=r;
+
+if(!anniDocente[prof])
+anniDocente[prof]=new Set();
+
+anniDocente[prof].add(anno);
+
+let materie=(mat==="SF")?["S","P"]:[mat];
+
+materie.forEach(m=>{
+assegnazioni.add(`${anno}|${prof}|${m}|${classe}|${sez.toUpperCase()}`);
+});
+});
+
+function annoNum(a){ return parseInt(a.slice(0,2)); }
+
+function annoPrec(a){
+let y1=parseInt(a.slice(0,2))-1;
+let y2=parseInt(a.slice(2))-1;
+return String(y1).padStart(2,"0")+String(y2).padStart(2,"0");
+}
+let esclusiHighlight = ["Pintus S.", "Sechi I.", "Scanu M.C."];
+function tipoHighlight(anno,prof,mat,classe,sez){
+// blocca viola e blu per alcuni docenti
+let docenteEscluso = esclusiHighlight.includes(prof);
+let anni=[...(anniDocente[prof]||[])].map(annoNum).sort((a,b)=>a-b);
+if(!anni.length) return "";
+
+let cur=annoNum(anno);
+
+if(!docenteEscluso){
+    if(cur===anni[0] && anno !== annoMinGlobale)
+        return "hl-purple";
+
+    if(cur===anni[anni.length-1] && anno !== annoMaxGlobale)
+        return "hl-blue";
+}let prev=annoPrec(anno);
+let classePrec=parseInt(classe)-1;
+
+if(classePrec>=3 &&
+assegnazioni.has(`${prev}|${prof}|${mat}|${classePrec}|${sez}`))
+return "hl-white";
+
+return "";
+}
+let tuttiAnni = [...new Set(DATI.map(r => r[0]))];
+
+let annoMinGlobale = tuttiAnni.sort()[0];
+let annoMaxGlobale = tuttiAnni.sort().slice(-1)[0];
+/* COLORE */
+function colore(mat,sez){
+if(mat==="P" && tradizionale.includes(sez)) return "arancio";
+return "giallo";
+}
+
+/* COLONNA */
+function colonna(classe,mat){
+classe=parseInt(classe);
+let base=(classe-3)*2;
+if(mat==="P") return base;
+if(mat==="S") return base+1;
+return null;
+}
+
+/* CARICA */
+function carica(){
+
+let anno=document.getElementById("anno").value;
+
+document.querySelectorAll("#tab td").forEach(td=>{
+td.className="";
+td.firstChild.className="box";
+td.firstChild.textContent="";
+});
+
+DATI.forEach(r=>{
+
+let [a,prof,mat,classe,sez]=r;
+if(a!==anno) return;
+
+sez=sez.toUpperCase();
+let riga=sezioni.indexOf(sez);
+if(riga===-1) return;
+
+let materie=(mat==="SF")?["S","P"]:[mat];
+
+materie.forEach(m=>{
+
+let col=colonna(classe,m);
+if(col===null) return;
+
+let cella=tab.rows[riga+2].cells[col+1];
+
+cella.classList.add(colore(m,sez));
+
+let hl=tipoHighlight(a,prof,m,classe,sez);
+
+cella.firstChild.className="box";
+cella.firstChild.innerHTML =
+`<span class="nome ${hl}">${prof}</span>`;
+
+});
+
+});
+}
+
+carica();
+/* ================= POPUP ================= */
+
+function chiudiPopup(){
+  document.getElementById("popupOverlay").style.display = "none";
+}
+
+function annoFormato(a){
+  const y1 = "20" + a.slice(0,2);
+  const y2 = "20" + a.slice(2);
+  return `${y1}/${y2}`;
+}
+
+function apriPopup(classe, sez){
+
+  const anno = document.getElementById("anno").value;
+  sez = sez.toUpperCase();
+
+  const records = DATI.filter(r =>
+    r[0] === anno &&
+    r[3] == classe &&
+    r[4].toUpperCase() === sez
+  );
+
+  const contenuto = document.getElementById("popupContent");
+  contenuto.innerHTML = "";
+
+  /* ===== CLASSE SENZA DATI ===== */
+
+  if(records.length === 0){
+    contenuto.innerHTML =
+      `La classe ${classe}${sez} non era presente nell'organico delle classi nell'anno scolastico ${annoFormato(anno)}.`;
+
+    document.getElementById("popupOverlay").style.display = "flex";
+    return;
+  }
+
+  /* ===== INTESTAZIONE ===== */
+
+  let html =
+    `<b>Nell’anno scolastico ${annoFormato(anno)} la classe ${classe}${sez} risultava affidata ai seguenti docenti:</b><br><br>`;
+
+  const docenti = {};
+
+  /* ===== COSTRUZIONE STRUTTURA ===== */
+
+  records.forEach(([a, prof, mat]) => {
+
+    if(!docenti[prof]){
+      docenti[prof] = {
+        S: false,
+        P: false,
+        oreFilo: 0
+      };
+    }
+
+    if(mat === "S") docenti[prof].S = true;
+
+    if(mat === "P" || mat === "SF"){
+      docenti[prof].P = true;
+      docenti[prof].oreFilo =
+        tradizionale.includes(sez) ? 3 : 2;
+    }
+
+    if(mat === "SF"){
+      docenti[prof].S = true;
+    }
+  });
+
+  /* ===== COSTRUZIONE FRASI ===== */
+
+  Object.keys(docenti).forEach(prof => {
+
+    const d = docenti[prof];
+    let frase = `• Il docente ${prof} `;
+
+    const stato = calcolaStato(prof, classe, sez, d);
+
+    if(d.S && !d.P){
+
+      frase += "era responsabile dell’insegnamento di Storia per 2 ore settimanali";
+
+    } else if(!d.S && d.P){
+
+      frase += `era responsabile dell’insegnamento di Filosofia per ${d.oreFilo} ore settimanali`;
+
+    } else if(d.S && d.P){
+
+      const totale = 2 + d.oreFilo;
+
+      frase +=
+        `era titolare degli insegnamenti di Storia per 2 ore e ` +
+        `Filosofia per ${d.oreFilo} ore, per un totale di ${totale} ore settimanali`;
+    }
+
+    if(stato) frase += " " + stato;
+
+    frase += ".<br><br>";
+
+    html += frase;
+  });
+
+  contenuto.innerHTML = html;
+  document.getElementById("popupOverlay").style.display = "flex";
+}
+/* ================= STATO ================= */
+
+function calcolaStato(prof, classe, sez, dati){
+
+  const anno = document.getElementById("anno").value;
+
+  /* calcolo highlight reale (come nella tabella) */
+  let highlight = "";
+
+  if(dati.S){
+    highlight = tipoHighlight(anno, prof, "S", classe, sez);
+  }
+
+  if(!highlight && dati.P){
+    highlight = tipoHighlight(anno, prof, "P", classe, sez);
+  }
+
+  /* ===== REGOLA ASSOLUTA BASATA SUL COLORE ===== */
+
+  if(highlight === "hl-purple"){
+    return "nel suo primo anno";
+  }
+
+  if(highlight === "hl-blue"){
+    return "nel suo ultimo anno";
+  }
+
+  /* ===== CONTINUITÀ DIDATTICA (come prima) ===== */
+
+  const prev = annoPrec(anno);
+
+  const keyS = `${prev}|${prof}|S|${parseInt(classe)-1}|${sez}`;
+  const keyP = `${prev}|${prof}|P|${parseInt(classe)-1}|${sez}`;
+
+  const continuitaS = dati.S && assegnazioni.has(keyS);
+  const continuitaP = dati.P && assegnazioni.has(keyP);
+
+  if(dati.S && dati.P){
+
+    const avevaSoloS = assegnazioni.has(keyS) && !assegnazioni.has(keyP);
+    const avevaSoloP = assegnazioni.has(keyP) && !assegnazioni.has(keyS);
+
+    if(avevaSoloS){
+      return "(aggiungendo, rispetto all’anno precedente, anche l’insegnamento in Filosofia e garantendo continuità didattica in Storia)";
+    }
+
+    if(avevaSoloP){
+      return "(aggiungendo, rispetto all’anno precedente, anche l’insegnamento in Storia e garantendo continuità didattica in Filosofia)";
+    }
+
+    if(continuitaS && continuitaP){
+      return "garantendo continuità didattica";
+    }
+  }
+
+  if(continuitaS || continuitaP){
+    return "garantendo continuità didattica";
+  }
+
+  return "";
+}
+document.querySelectorAll("#tab td").forEach(td=>{
+  td.addEventListener("click", function(){
+
+    const row = this.parentElement.rowIndex - 2;
+    const col = this.cellIndex - 1;
+
+    if(row < 0 || col < 0) return;
+
+    const sez = sezioni[row];
+    const classe = Math.floor(col / 2) + 3;
+
+    apriPopup(classe, sez);
+  });
+});
+</script>
+
+</body>
+</html>

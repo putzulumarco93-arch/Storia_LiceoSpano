@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Assegnazione docenti</title>
+
+<style>
+body{
+font-family:Arial;
+text-align:center;
+background:#eef2f7;
+margin:0;
+}
+
+h1{
+margin-top:30px;
+}
+
+/* Bottone indietro */
+.back{
+margin:20px;
+padding:10px 20px;
+font-size:16px;
+border:none;
+border-radius:8px;
+background:#777;
+color:white;
+cursor:pointer;
+}
+
+.back:hover{
+background:#555;
+}
+
+/* Contenitore griglia */
+.grid{
+display:grid;
+grid-template-columns:repeat(3, 200px);
+gap:35px; /* più distanza */
+justify-content:center;
+margin-top:50px;
+}
+
+/* Pulsanti materie */
+.grid button{
+height:120px;
+font-size:18px;
+border:none;
+border-radius:12px;
+color:white;
+cursor:pointer;
+transition:0.2s;
+}
+
+/* Colori diversi */
+.matefis{ background:#e74c3c; }
+.lettere{ background:#9b59b6; }
+.stofil{ background:#34495e; }
+.scinat{ background:#27ae60; }
+.inglese{ background:#2980b9; }
+.arte{ background:#f39c12; }
+.motoria{ background:#16a085; }
+.info{ background:#2c3e50; }
+.irc{ background:#8e44ad; }
+
+/* Hover */
+.grid button:hover{
+transform:scale(1.07);
+filter:brightness(1.1);
+}
+</style>
+</head>
+
+<body>
+
+<button class="back" onclick="history.back()">⬅ Torna indietro</button>
+
+<h1>Seleziona materia</h1>
+
+<div class="grid">
+<button class="matefis" onclick="window.location.href='matefis.html'">Matematica e Fisica</button>
+<button class="lettere" onclick="window.location.href='lettere.html'">Lettere</button>
+<button class="stofil" onclick="window.location.href='stofil.html'">Storia e Filosofia</button>
+<button class="scinat" onclick="window.location.href='scinat.html'">Scienze Naturali</button>
+<button class="inglese" onclick="window.location.href='inglese.html'">Inglese</button>
+<button class="arte" onclick="window.location.href='arte.html'">Disegno e Arte</button>
+<button class="motoria" onclick="window.location.href='motoria.html'">Scienze Motorie</button>
+<button class="info" onclick="window.location.href='info.html'">Informatica</button>
+<button class="irc" onclick="window.location.href='irc.html'">Insegnamento della Religione Cattolica</button>
+</div>
+
+</body>
+</html>
