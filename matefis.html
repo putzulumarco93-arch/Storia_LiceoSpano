@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Assegnazione docenti alle classi</title>
+<title>Storia delle Classi (Matematica e Fisica)</title>
 
 <style>
 body{
@@ -87,12 +87,11 @@ cursor:pointer;
 
 <body>
 
-<h2>Assegnazione docenti alle classi</h2>
+<h2>Storia delle Classi (Matematica e Fisica)</h2>
 
 <select id="anno"></select>
 
 <br><br>
-<button onclick="carica()">Conferma</button>
 <button onclick="history.back()">← Pagina precedente</button>
 
 <table id="tab">
@@ -117,6 +116,8 @@ opt.textContent=a+"/"+(a+1);
 select.appendChild(opt);
 }
 
+// 👇 AGGIUNGI QUESTA RIGA QUI
+select.addEventListener("change", carica);
 /* DATI */
 let DATI=[
 ["1516","Alfonso A.","M","4","D"],
@@ -1204,7 +1205,6 @@ let annoTxt = anno.slice(0,2) + "/" + anno.slice(2);
 return `La classe <b>${classeTxt}</b> non era presente nell'organico delle classi nell'anno scolastico <b>${annoTxt}</b>.`;
 }
 
-/* CARICA DATI */
 function carica(){
 
 let anno=document.getElementById("anno").value;
@@ -1243,6 +1243,7 @@ cella.children[1].classList.add(col);
 
 });
 }
+
 
 carica();
 </script>

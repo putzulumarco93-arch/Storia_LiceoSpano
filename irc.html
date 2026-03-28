@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Religione</title>
+<title>Storia delle Classi (Religione Cattolica)</title>
 
 <style>
 body{
@@ -91,12 +91,11 @@ z-index:999;
 
 <body>
 
-<h2>Religione Cattolica</h2>
+<h2>Storia delle Classi (Religione Cattolica)</h2>
 
 <select id="anno"></select>
 
 <br><br>
-<button onclick="carica()">Conferma</button>
 <button onclick="history.back()">← Pagina precedente</button>
 
 <table id="tab">
@@ -108,18 +107,20 @@ z-index:999;
 
 <script>
 
-/* MENU ANNI */
 let select=document.getElementById("anno");
 
 for(let a=2025;a>=1923;a--){
 let opt=document.createElement("option");
 let short1=(a+"").slice(2);
 let short2=((a+1)+"").slice(2);
-opt.value=short1+short2;
+let prefisso=(a>=1900 && a<=1999)?"9":"";
+opt.value=prefisso+short1+short2;
 opt.textContent=a+"/"+(a+1);
 select.appendChild(opt);
 }
 
+// 👇 AGGIUNGI QUESTA RIGA QUI
+select.addEventListener("change", carica);
 window.addEventListener("load", ()=>{
 select.value="2526";
 carica();

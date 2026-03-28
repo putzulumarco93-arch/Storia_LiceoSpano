@@ -276,7 +276,7 @@ button, select{
 <td>Ore Fisica</td>
 <td id="oreFisica" class="valore-docente"></td>
 
-<td>Numero programmi</td>
+<td>Numero prog.</td>
 
 <td colspan="5">
 <table class="mini-table">
@@ -1783,7 +1783,7 @@ function aggiungiDocentiCondivisi(docente) {
                 }
 
                 // Nomi leggermente più grandi e più marcati
-                let nomiHtml = altriDocenti.map(n => `<span style="color:${coloreNome}; font-weight:600; font-size:13px;">${n}</span>`).join("<br>");
+                let nomiHtml = altriDocenti.map(n => `<span style="color:${coloreNome}; font-weight:600; font-size:11px;">${n}</span>`).join("<br>");
                 cella.innerHTML = primaRiga + "<br>" + nomiHtml;
 
                 r.style.height = "auto";
@@ -2011,9 +2011,9 @@ function mostraDocentePopup(testo) {
             const ore = parseInt(tdOre[i].textContent) || 0;
             const rosa = newTd.style.backgroundColor === "rgb(255, 182, 193)";
             if (ore === 0) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in nessuna classe della sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in alcuna classe della sezione <b>${newTd.textContent}</b>`);
             } else if (rosa) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente che ha svolto più ore di tutti nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente di Matematica e Fisica che ha svolto più ore di tutti nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
             } else {
                 mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore nella sezione <b>${newTd.textContent}</b>`);
             }

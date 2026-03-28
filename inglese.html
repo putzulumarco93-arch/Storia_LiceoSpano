@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Assegnazione Inglese</title>
+<title>Storia delle Classi (Lingua Inglese)</title>
 
 <!DOCTYPE html>
 <html>
@@ -98,12 +98,11 @@ z-index:999;
 
 <body>
 
-<h2>Assegnazione docenti — Inglese</h2>
+<h2>Storia delle Classi (Lingua Inglese)</h2>
 
 <select id="anno"></select>
 
 <br><br>
-<button onclick="carica()">Conferma</button>
 <button onclick="history.back()">← Pagina precedente</button>
 
 <table id="tab">
@@ -115,38 +114,20 @@ z-index:999;
 
 <script>
 
-/* MENU ANNI */
-let select = document.getElementById("anno");
+let select=document.getElementById("anno");
 
-for(let a = 2025; a >= 1923; a--){
-
-    let opt = document.createElement("option");
-
-    let next = a + 1;
-
-    /* ---- CODICE INTERNO VALUE ----
-       anni <2000 → 92425 formato
-       anni ≥2000 → 2425 formato
-    */
-
-    let code1;
-
-    if(a < 2000){
-        code1 = (a - 1000);     // 1924 → 924
-    }else{
-        code1 = (a+"").slice(2); // 2024 → 24
-    }
-
-    let code2 = (next+"").slice(2);
-
-    opt.value = code1 + code2;
-
-    /* ---- TESTO VISIBILE MENU ---- */
-    opt.textContent = a + "/" + next;
-
-    select.appendChild(opt);
+for(let a=2025;a>=1923;a--){
+let opt=document.createElement("option");
+let short1=(a+"").slice(2);
+let short2=((a+1)+"").slice(2);
+let prefisso=(a>=1900 && a<=1999)?"9":"";
+opt.value=prefisso+short1+short2;
+opt.textContent=a+"/"+(a+1);
+select.appendChild(opt);
 }
 
+// 👇 AGGIUNGI QUESTA RIGA QUI
+select.addEventListener("change", carica);
 /* ===== SEZIONI ===== */
 
 let sezioni=["A","B","C","D","E","F","G","H","I","L","M","N","O","P"];

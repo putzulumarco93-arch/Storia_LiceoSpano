@@ -179,7 +179,7 @@ Torna indietro
 <td>Ore Storia</td>
 <td id="oreStoriche" class="valore-docente"></td>
 
-<td>Numero programmi</td>
+<td>Numero prog.</td>
 
 <td colspan="7">
 
@@ -1645,7 +1645,7 @@ function aggiungiDocentiCondivisi(docente) {
                 // Costruisce HTML dei nomi con colore corretto della materia
                 const nomiHtml = altriDocenti.map(d => {
                     const coloreMateria = getColoreMateria(d[2], parseInt(d[3]));
-                    return `<span style="color:${coloreMateria}; font-weight:600; font-size:13px;">${d[1]}</span>`;
+                    return `<span style="color:${coloreMateria}; font-weight:600; font-size:11px;">${d[1]}</span>`;
                 }).join("<br>");
 
                 // Aggiorna la cella
@@ -1888,9 +1888,9 @@ function aggiungiPopup(docente) {
             const ore = parseInt(tdOre[i].textContent) || 0;
             const rosa = newTd.style.backgroundColor === "rgb(255, 182, 193)";
             if (ore === 0) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in nessuna classe della sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in alcuna classe della sezione <b>${newTd.textContent}</b>`);
             } else if (rosa) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente di Lettere che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
             } else {
                 mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore nella sezione <b>${newTd.textContent}</b>`);
             }

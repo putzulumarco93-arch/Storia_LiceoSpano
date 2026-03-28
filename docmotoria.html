@@ -66,14 +66,14 @@ button, select { padding: 6px 10px; font-size: 14px; }
     <td>Numero ore</td><td id="numeroOre" class="valore-docente"></td>
     <td>Ore biennio</td><td id="oreBiennio" class="valore-docente"></td>
     <td>Ore triennio</td><td id="oreTriennio" class="valore-docente"></td>
-    <td>Programmi</td>
+    <td>Prog.</td>
     <td colspan="5"> <table class="mini-table">
             <tr>
-                <td id="p1" style="background-color:#0BB328;"></td>
-                <td id="p2" style="background-color:#0BB328;"></td>
-                <td id="p3" style="background-color:#1479CC;"></td>
-                <td id="p4" style="background-color:#1479CC;"></td>
-                <td id="p5" style="background-color:#1479CC;"></td>
+                <td id="p1" style="background-color:#E3A734;"></td>
+                <td id="p2" style="background-color:#E3A734;"></td>
+                <td id="p3" style="background-color:#9C5824;"></td>
+                <td id="p4" style="background-color:#9C5824;"></td>
+                <td id="p5" style="background-color:#9C5824;"></td>
             </tr>
         </table>
     </td>
@@ -726,8 +726,8 @@ function coloraClasse(cella, annoClasse) {
     cella.style.fontSize = "14px";
 
     if (annoClasse === 1 || annoClasse === 2) {
-        cella.style.color = "#0BB328";    } else {
-        cella.style.color = "#1479CC";    }
+        cella.style.color = "#C78F26";    } else {
+        cella.style.color = "#8C4518";    }
 }
 
 function costruisciTabella() {
@@ -1202,11 +1202,11 @@ function aggiungiPopup(docente) {
             const ore = parseInt(tdOre[i].textContent) || 0;
             const rosa = newTd.style.backgroundColor === "rgb(255, 182, 193)";
             if (ore === 0) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in nessuna classe della sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in alcuna classe della sezione <b>${newTd.textContent}</b>`);
             } else if (rosa) {
                 mostraDocentePopup(`Il docente <b>${docente}</b> è il docente di Scienze Motorie che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
             } else {
-                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore di Scienze Motorie nella sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore nella sezione <b>${newTd.textContent}</b>`);
             }
         });
     });

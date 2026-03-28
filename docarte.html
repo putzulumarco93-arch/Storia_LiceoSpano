@@ -66,14 +66,14 @@ button, select { padding: 6px 10px; font-size: 14px; }
     <td>Numero ore</td><td id="numeroOre" class="valore-docente"></td>
     <td>Ore biennio</td><td id="oreBiennio" class="valore-docente"></td>
     <td>Ore triennio</td><td id="oreTriennio" class="valore-docente"></td>
-    <td>Programmi</td>
+    <td>Prog.</td>
     <td colspan="5"> <table class="mini-table">
             <tr>
-                <td id="p1" style="background-color:#0BB328;"></td>
-                <td id="p2" style="background-color:#0BB328;"></td>
-                <td id="p3" style="background-color:#1479CC;"></td>
-                <td id="p4" style="background-color:#1479CC;"></td>
-                <td id="p5" style="background-color:#1479CC;"></td>
+                <td id="p1" style="background-color:#E35BAD;"></td>
+                <td id="p2" style="background-color:#E35BAD;"></td>
+                <td id="p3" style="background-color:#9E43CC;"></td>
+                <td id="p4" style="background-color:#9E43CC;"></td>
+                <td id="p5" style="background-color:#9E43CC;"></td>
             </tr>
         </table>
     </td>
@@ -637,11 +637,41 @@ const dati = [
 ];
 
 const datiAnni = {
-"Doro G.": { nascita: 1959, pensione: "2026" },
+"Pintus P.": { nascita: 1959, pensione: "2027" },
+"Scanu S.": { nascita: 1962, pensione: "2029" },
+"Sini G.": { nascita: 1972, pensione: "2039" },
+"Mattei M.": { nascita: 1977, pensione: "2044" },
+"Dagliano M.": { nascita: 1978, pensione: "2045" },
+"Simula V.": { nascita: 1979, pensione: "2046" },
+"Nali C.": { nascita: 1983, pensione: "2050" },
+"Zedde A.": { nascita: 1985, pensione: "2052" },
+"Palla F.": { nascita: 1988, pensione: "2055" },
+"Gagliardi C.": { nascita: 1956, pensione: "2018" },
+"Ornesu D.": { nascita: 1953, pensione: "2018" },
+"Manca P.": { nascita: 1954, pensione: "2021" },
+"Palmieri G.": { nascita: 1960, pensione: "2025" },
 };
 
 const datiDocenti = {
-"Angius I.": { classi: 8},
+"Dagliano M.": { classi: 4},
+"Mattei M.": { classi: 15},
+"Nali C.": { classi: 19},
+"Palla F.": { classi: 4},
+"Pintus P.": { classi: 18},
+"Scanu S.": { classi: 26},
+"Simula V.": { classi: 8},
+"Sini G.": { classi: 29},
+"Zedde A.": { classi: 2},
+"Manca P.": { classi: 23},
+"Palmieri G.": { classi: 25},
+"Chisu": { classi: 2},
+"Daga": { classi: 9},
+"Falchi E.": { classi: 3},
+"Gagliardi C.": { classi: 12},
+"Mancini": { classi: 2},
+"Ornesu D.": { classi: 13},
+"Pes M.": { classi: 4},
+"Sabella": { classi: 10},
 };
 
 function generaAnni() {
@@ -723,9 +753,9 @@ function coloraClasse(cella, annoClasse) {
     cella.style.fontSize = "14px";
 
     if (annoClasse === 1 || annoClasse === 2) {
-        cella.style.color = "#0BB328";
+        cella.style.color = "#EB549C";
     } else {
-        cella.style.color = "#1479CC";
+        cella.style.color = "#7E1FB5";
     }
 }
 
@@ -1218,11 +1248,11 @@ function aggiungiPopup(docente) {
             const ore = parseInt(tdOre[i].textContent) || 0;
             const rosa = newTd.style.backgroundColor === "rgb(255, 182, 193)";
             if (ore === 0) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in nessuna classe della sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in alcuna classe della sezione <b>${newTd.textContent}</b>`);
             } else if (rosa) {
                 mostraDocentePopup(`Il docente <b>${docente}</b> è il docente di Disegno e Arte che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
             } else {
-                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore di Disegno e Arte nella sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore nella sezione <b>${newTd.textContent}</b>`);
             }
         });
     });

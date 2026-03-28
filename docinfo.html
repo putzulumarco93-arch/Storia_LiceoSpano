@@ -66,14 +66,14 @@ button, select { padding: 6px 10px; font-size: 14px; }
     <td>Numero ore</td><td id="numeroOre" class="valore-docente"></td>
     <td>Ore biennio</td><td id="oreBiennio" class="valore-docente"></td>
     <td>Ore triennio</td><td id="oreTriennio" class="valore-docente"></td>
-    <td>Programmi</td>
+    <td>Prog.</td>
     <td colspan="5"> <table class="mini-table">
             <tr>
-                <td id="p1" style="background-color:#0BB328;"></td>
-                <td id="p2" style="background-color:#0BB328;"></td>
-                <td id="p3" style="background-color:#1479CC;"></td>
-                <td id="p4" style="background-color:#1479CC;"></td>
-                <td id="p5" style="background-color:#1479CC;"></td>
+                <td id="p1" style="background-color:#418DD9;"></td>
+                <td id="p2" style="background-color:#418DD9;"></td>
+                <td id="p3" style="background-color:#4B43E8;"></td>
+                <td id="p4" style="background-color:#4B43E8;"></td>
+                <td id="p5" style="background-color:#4B43E8;"></td>
             </tr>
         </table>
     </td>
@@ -357,7 +357,7 @@ const datiDocenti = {
 
 function generaAnni() {
     const anni = [];
-    for (let i = 1923; i <= 2028; i++) {
+    for (let i = 1923; i <= 2025; i++) {
         let next = (i + 1).toString().slice(-2);
         anni.push(i + "/" + next);
     }
@@ -434,9 +434,9 @@ function coloraClasse(cella, annoClasse) {
     cella.style.fontSize = "14px";
 
     if (annoClasse === 1 || annoClasse === 2) {
-        cella.style.color = "#0BB328";
+        cella.style.color = "#3075BA";
     } else {
-        cella.style.color = "#1479CC";
+        cella.style.color = "#2C34AB";
     }
 }
 
@@ -929,11 +929,11 @@ function aggiungiPopup(docente) {
             const ore = parseInt(tdOre[i].textContent) || 0;
             const rosa = newTd.style.backgroundColor === "rgb(255, 182, 193)";
             if (ore === 0) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in nessuna classe della sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> non ha insegnato in alcuna classe della sezione <b>${newTd.textContent}</b>`);
             } else if (rosa) {
-                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente di Disegno e Arte che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> è il docente di Informatica che ha svolto più ore nella sezione <b>${newTd.textContent}</b> con un totale di <b>${ore}</b> ore`);
             } else {
-                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore di Disegno e Arte nella sezione <b>${newTd.textContent}</b>`);
+                mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto <b>${ore}</b> ore nella sezione <b>${newTd.textContent}</b>`);
             }
         });
     });
@@ -1039,9 +1039,9 @@ if (numeroClassiQuinte) {
           const corso = classiCorsi[i];
             const volte = parseInt(newTd.textContent) || 0;
             if (volte === 0) {
-    mostraDocentePopup(`Il docente <b>${docente}</b> non ha mai insegnato il programma di <b>Disegno e Arte</b> della classe <b>${corso}</b>`);
+    mostraDocentePopup(`Il docente <b>${docente}</b> non ha mai insegnato il programma di <b>Informatica</b> della classe <b>${corso}</b>`);
 } else {
-    mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto il programma di <b>Disegno e Arte</b> della classe <b>${corso}</b> per <b>${volte}</b> volte`);
+    mostraDocentePopup(`Il docente <b>${docente}</b> ha svolto il programma di <b>Informatica</b> della classe <b>${corso}</b> per <b>${volte}</b> volte`);
 }
         });
     });

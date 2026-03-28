@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Assegnazione docenti alle classi</title>
+<title>Storia delle Classi (Lettere)</title>
 
 <style>
 body{
@@ -83,11 +83,10 @@ cursor:pointer;
 
 <body>
 
-<h2>Assegnazione docenti alle classi</h2>
+<h2>Storia delle Classi (Lettere)</h2>
 
 <select id="anno"></select>
 <br><br>
-<button onclick="carica()">Conferma</button>
 <button onclick="history.back()">← Pagina precedente</button>
 
 <table id="tab">
@@ -99,8 +98,8 @@ cursor:pointer;
 
 <script>
 
-/* MENU ANNI */
 let select=document.getElementById("anno");
+
 for(let a=2025;a>=1923;a--){
 let opt=document.createElement("option");
 let short1=(a+"").slice(2);
@@ -111,6 +110,8 @@ opt.textContent=a+"/"+(a+1);
 select.appendChild(opt);
 }
 
+// 👇 AGGIUNGI QUESTA RIGA QUI
+select.addEventListener("change", carica);
 
 /* ================= DATI ================= */
 let DATI=[
