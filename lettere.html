@@ -3,57 +3,62 @@
 <head>
 <title>Storia delle Classi (Lettere)</title>
 
+<!-- Aggiungi Google Fonts Merriweather -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
 body{
-font-family:Arial;
-text-align:center;
-background:#eef2f7;
+    font-family: 'Merriweather', serif; /* font elegante per tutta la pagina */
+    text-align:center;
+    background:#eef2f7;
 }
 
 .popup{
-position:fixed;
-top:50%;
-left:50%;
-transform:translate(-50%,-50%);
-background:white;
-padding:25px;
-border-radius:12px;
-box-shadow:0 0 20px rgba(0,0,0,0.25);
-z-index:1000;
-max-width:420px;
-line-height:1.5;
+    font-family: 'Merriweather', serif; /* popup elegante */
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(0,0,0,0.25);
+    z-index:1000;
+    max-width:420px;
+    line-height:1.5;
 }
 
 .overlay{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.4);
-z-index:999;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    z-index:999;
 }
 
 table{
-margin:25px auto;
-border-collapse:collapse;
+    margin:25px auto;
+    border-collapse:collapse;
+    font-family: 'Merriweather', serif; /* tabella elegante */
 }
 
 td,th{
-border:1px solid black;
-width:130px;
-height:72px;
-padding:0;
+    border:1px solid black;
+    width:130px;
+    height:72px;
+    padding:0;
 }
 
 .box{
-width:100%;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:14px;
-border-bottom:1px solid black;
-flex-wrap:wrap;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    border-bottom:1px solid black;
+    flex-wrap:wrap;
 }
 td .box:last-child{border-bottom:none;}
 
@@ -62,10 +67,10 @@ td .box:last-child{border-bottom:none;}
 .giallo{background:#ffe066;}
 
 .nome{
-padding:2px 6px;
-border-radius:6px;
-display:inline-block;
-margin:1px;
+    padding:2px 6px;
+    border-radius:6px;
+    display:inline-block;
+    margin:1px;
 }
 
 .hl-white{background:#ffffff;}
@@ -73,21 +78,21 @@ margin:1px;
 .hl-blue{background:#4dabf7;color:white;}
 
 button{
-padding:8px 18px;
-margin:5px;
-font-size:15px;
-cursor:pointer;
+    font-family: 'Merriweather', serif; /* bottoni eleganti */
+    padding:8px 18px;
+    margin:5px;
+    font-size:15px;
+    cursor:pointer;
 }
 </style>
 </head>
-
 <body>
 
 <h2>Storia delle Classi (Lettere)</h2>
 
 <select id="anno"></select>
 <br><br>
-<button onclick="history.back()">← Pagina precedente</button>
+<button onclick="history.back()">Pagina precedente</button>
 
 <table id="tab">
 <tr>

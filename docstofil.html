@@ -3,33 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <title>Storia Docenti Filosofia e Storia</title>
+
+<!-- Google Fonts: Merriweather Bold -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
 <style>
-/* Mantieni i tuoi stili esistenti, cambiano solo i colori delle materie */
+/* Font globale: Merriweather Bold */
+body, h1, button, select, table, td, th {
+    font-family: 'Merriweather', serif;
+    font-weight: 700;
+    margin:0;
+}
 
-body{ font-family: Arial, sans-serif; margin:0; display:flex; flex-direction:column; align-items:center; }
+body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
 h1{ margin-top:20px; }
+
 .top-controls{ margin:10px; }
-button, select{ padding:6px 10px; font-size:14px; }
-.main-square{ width:90vh; height:90vh; border:1px solid black; display:flex; flex-direction:column; }
 
-.static-part{ height:35%; border-bottom:1px solid black; }
-.valore-docente{ font-weight:bold; font-size:14px !important; }
-.static-part table{ width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
-.static-part tr{ height:calc(100% / 6); }
-.static-part td{ border:1px solid black; text-align:center; font-size:11px; padding:2px; }
+button, select{
+    padding:6px 10px;
+    font-size:14px;
+}
 
-.mini-table{ width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
-.mini-table td{ border:1px solid black; }
+.main-square{
+    width:90vh;
+    height:90vh;
+    border:1px solid black;
+    display:flex;
+    flex-direction:column;
+}
 
-.scroll-part{ height:65%; overflow-y:auto; }
-.scroll-part table{ width:100%; border-collapse:collapse; table-layout:fixed; }
-.scroll-part td{ border:1px solid black; text-align:center; font-size:12px; }
-.scroll-part tbody tr{ height:calc(100% / 12); }
-.year-col{ width:80px; font-weight:bold; }
+/* ============================= */
+/* PARTE STATICA */
+/* ============================= */
+
+.static-part{
+    height:35%;
+    border-bottom:1px solid black;
+}
+
+.valore-docente{
+    font-size:14px !important;
+}
+
+.static-part table{
+    width:100%;
+    height:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+}
+
+.static-part tr{
+    height:calc(100% / 6);
+}
+
+.static-part td{
+    border:1px solid black;
+    text-align:center;
+    font-size:11px;
+    padding:2px;
+}
+
+/* mini tabella programmi */
+.mini-table{
+    width:100%;
+    height:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+}
+
+.mini-table td{
+    border:1px solid black;
+}
+
+/* ============================= */
+/* PARTE SCROLLABILE */
+/* ============================= */
+
+.scroll-part{
+    height:65%;
+    overflow-y:auto;
+}
+
+.scroll-part table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+}
+
+.scroll-part td{
+    border:1px solid black;
+    text-align:center;
+    font-size:12px;
+}
+
+.scroll-part tbody tr{
+    height:calc(100% / 12);
+}
+
+.year-col{ width:80px; }
 .small-col{ width:60px; }
-</style>
-</head>
 
+</style>
+
+</head>
 <body>
 <h1>Storia Docenti Filosofia e Storia</h1>
 
@@ -1110,46 +1192,75 @@ document.getElementById("s3").style.backgroundColor = schiarisciColore(colori["S
 document.getElementById("s4").style.backgroundColor = schiarisciColore(colori["S_4"], 0.4);
 document.getElementById("s5").style.backgroundColor = schiarisciColore(colori["S_5"], 0.4);
 
- 
-const datiDocenti = {
-  "Arghittu S.": { classi: 14, quinte: 8 },
-  "Arru D.": { classi: 16, quinte: 8 },
-  "Dongu M.": { classi: 19, quinte: 15 },
-  "Ladu E.": { classi: 9, quinte: 2 },
-  "Melas A.": { classi: 10, quinte: 7 },
-  "Monagheddu": { classi: 24, quinte: 8 },
-  "Pala M.": { classi: 3, quinte: 2 },
-  "Pes S.": { classi: 22, quinte: 16 },
-  "Sale A.": { classi: 21, quinte: 10 },
-  "Serra A.": { classi: 13, quinte: 5 },
-  "Tanda F.": { classi: 11, quinte: 6 },
-  "Pinna M.": { classi: 10, quinte: 3 },
-  "Sechi I.": { classi: 1, quinte: 0 },
-  "Scanu M.C.": { classi: 1, quinte: 0 },
-  "Franco": { classi: 2, quinte: 0 },
-  "Pintus S.": { classi: 2, quinte: 0 },
-  "Cuccu M.": { classi: 2, quinte: 0 },
-  "Angius S.": { classi: 2, quinte: 0 },
-  "Marizzu M.": { classi: 8, quinte: 5 },
-  "Manunta F.": { classi: 2, quinte: 1 },
-  "Lubinu P.": { classi: 5, quinte: 1 },
-  "Floris F.": { classi: 6, quinte: 2 },
-  "Dolce C.": { classi: 5, quinte: 2 },
-  "Cherchi G.": { classi: 1, quinte: 1 }
-};
+function contaClassi(){
+    const rows = document.querySelectorAll("#tableBody tr");
+    let totaleClassi = 0;
 
-// Funzione per aggiornare numero totale di classi
-function contaClassiTotali(docente){
-    const dati = datiDocenti[docente];
-    document.getElementById("numeroClassi").textContent =
-        dati ? dati.classi : "";
+    // per tutte le colonne classi
+    for(let col = 2; col <= 19; col++){
+
+        let ultimaClasse = null; // {num, sez}
+
+        rows.forEach(r => {
+            let cella = r.cells[col];
+            if(!cella) return;
+
+            let testo = cella.textContent.trim();
+            if(testo === "" || testo === "00=0") return;
+
+            // ignora Disp
+            if(testo.startsWith("Disp")) return;
+
+            let match = testo.match(/^(\d+)([A-Z])/);
+            if(!match) return;
+
+            let num = parseInt(match[1]);
+            let sez = match[2];
+
+            // prima classe trovata
+            if(!ultimaClasse){
+                totaleClassi++;
+                ultimaClasse = {num, sez};
+                return;
+            }
+
+            // verifica continuità
+            if(sez === ultimaClasse.sez && num === ultimaClasse.num + 1){
+                // stessa classe → aggiorno e basta
+                ultimaClasse = {num, sez};
+            } else {
+                // NUOVA classe
+                totaleClassi++;
+                ultimaClasse = {num, sez};
+            }
+        });
+    }
+
+    document.getElementById("numeroClassi").textContent = totaleClassi;
 }
 
-// Funzione per aggiornare numero di quinte
-function contaClassiQuinte(docente){
-    const dati = datiDocenti[docente];
-    document.getElementById("numeroClassiQuinte").textContent =
-        dati ? dati.quinte : "";
+function contaClassiQuinte() {
+    const rows = document.querySelectorAll("#tableBody tr");
+    let totaleQuinte = 0;
+
+    rows.forEach(r => {
+        // colonne classi (da adattare se hai più colonne)
+        for (let col = 3; col < r.cells.length; col++) {
+            const cella = r.cells[col];
+            if (!cella) continue;
+
+            const testo = cella.textContent.trim();
+            if (!testo) continue;
+
+            // estrai tutte le occorrenze tipo "5A", "5B" ecc.
+            const match = testo.match(/\b5[A-Z]\b/g);
+            if (match) {
+                totaleQuinte += match.length;
+            }
+        }
+    });
+
+    document.getElementById("numeroClassiQuinte").textContent = totaleQuinte;
 }
 
 function aggiungiDocentiCondivisi(docente) {
@@ -1782,7 +1893,7 @@ function caricaDocente(tipo) {
     aggiornaRiepilogoOre();
     aggiornaAnniLiceo(docente);
     aggiungiDocentiCondivisi(docente);
-    contaClassiTotali(docente);
+    contaClassi();
     contaClassiQuinte(docente);
 
     aggiungiPopupTabella2(docente);

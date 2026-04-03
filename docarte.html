@@ -2,32 +2,117 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<title>Storia Docenti Disegno e Storia dell'arte</title>
+<title>Storia Docenti Disegno e Storia dell'Arte</title>
+
+<!-- Google Fonts: Merriweather Bold -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
 <style>
-body { font-family: Arial, sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; }
+/* Font globale: Merriweather Bold */
+body, h1, button, select, table, td, th {
+    font-family: 'Merriweather', serif;
+    font-weight: 700;
+    margin:0;
+}
+
+body { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+}
+
 h1 { margin-top: 20px; }
+
 .top-controls { margin: 10px; }
-button, select { padding: 6px 10px; font-size: 14px; }
-.main-square { width: 90vh; height: 90vh; border: 1px solid black; display: flex; flex-direction: column; }
 
-.static-part { height: 35%; border-bottom: 1px solid black; }
-.valore-docente { font-weight: bold; font-size: 14px !important; }
-.static-part table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
-.static-part tr { height: calc(100% / 4); } 
-.static-part td { border: 1px solid black; text-align: center; font-size: 11px; padding: 2px; }
+button, select { 
+    padding: 6px 10px; 
+    font-size: 14px; 
+}
 
-.mini-table{ width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
-.mini-table td{ border:1px solid black; }
+.main-square { 
+    width: 90vh; 
+    height: 90vh; 
+    border: 1px solid black; 
+    display: flex; 
+    flex-direction: column; 
+}
 
-.scroll-part { height: 65%; overflow-y: auto; }
-.scroll-part table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.scroll-part td { border: 1px solid black; text-align: center; font-size: 12px; }
-.scroll-part tbody tr { height: calc(100% / 12); }
-.year-col { width: 80px; font-weight: bold; }
-.small-col { width: 60px; }
+/* ============================= */
+/* PARTE STATICA */
+/* ============================= */
+.static-part { 
+    height: 35%; 
+    border-bottom: 1px solid black; 
+}
+
+.valore-docente { 
+    font-size: 14px !important; 
+}
+
+.static-part table { 
+    width: 100%; 
+    height: 100%; 
+    border-collapse: collapse; 
+    table-layout: fixed; 
+}
+
+.static-part tr { 
+    height: calc(100% / 5); 
+}
+
+.static-part td { 
+    border: 1px solid black; 
+    text-align: center; 
+    font-size: 11px; 
+    padding: 2px; 
+}
+
+/* mini tabella programmi */
+.mini-table { 
+    width: 100%; 
+    height: 100%; 
+    border-collapse: collapse; 
+    table-layout: fixed; 
+}
+
+.mini-table td { 
+    border: 1px solid black; 
+}
+
+/* ============================= */
+/* PARTE SCROLLABILE */
+/* ============================= */
+.scroll-part { 
+    height: 65%; 
+    overflow-y: auto; 
+}
+
+.scroll-part table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    table-layout: fixed; 
+}
+
+.scroll-part td { 
+    border: 1px solid black; 
+    text-align: center; 
+    font-size: 12px; 
+}
+
+.scroll-part tbody tr { 
+    height: calc(100% / 12); 
+}
+
+.year-col { 
+    width: 80px; 
+}
+
+.small-col { 
+    width: 60px; 
+}
 </style>
 </head>
-
 <body>
 <h1>Storia Docenti Disegno e Storia dell'arte</h1>
 
@@ -69,11 +154,11 @@ button, select { padding: 6px 10px; font-size: 14px; }
     <td>Prog.</td>
     <td colspan="5"> <table class="mini-table">
             <tr>
-                <td id="p1" style="background-color:#E35BAD;"></td>
-                <td id="p2" style="background-color:#E35BAD;"></td>
-                <td id="p3" style="background-color:#9E43CC;"></td>
-                <td id="p4" style="background-color:#9E43CC;"></td>
-                <td id="p5" style="background-color:#9E43CC;"></td>
+                <td id="p1" style="background-color:#0BB328;"></td>
+                <td id="p2" style="background-color:#0BB328;"></td>
+                <td id="p3" style="background-color:#1479CC;"></td>
+                <td id="p4" style="background-color:#1479CC;"></td>
+                <td id="p5" style="background-color:#1479CC;"></td>
             </tr>
         </table>
     </td>
@@ -637,7 +722,7 @@ const dati = [
 ];
 
 const datiAnni = {
-"Pintus P.": { nascita: 1959, pensione: "2027" },
+"Pintus P.": { nascita: 1959, pensione: "2026" },
 "Scanu S.": { nascita: 1962, pensione: "2029" },
 "Sini G.": { nascita: 1972, pensione: "2039" },
 "Mattei M.": { nascita: 1977, pensione: "2044" },
@@ -650,28 +735,6 @@ const datiAnni = {
 "Ornesu D.": { nascita: 1953, pensione: "2018" },
 "Manca P.": { nascita: 1954, pensione: "2021" },
 "Palmieri G.": { nascita: 1960, pensione: "2025" },
-};
-
-const datiDocenti = {
-"Dagliano M.": { classi: 4},
-"Mattei M.": { classi: 15},
-"Nali C.": { classi: 19},
-"Palla F.": { classi: 4},
-"Pintus P.": { classi: 18},
-"Scanu S.": { classi: 26},
-"Simula V.": { classi: 8},
-"Sini G.": { classi: 29},
-"Zedde A.": { classi: 2},
-"Manca P.": { classi: 23},
-"Palmieri G.": { classi: 25},
-"Chisu": { classi: 2},
-"Daga": { classi: 9},
-"Falchi E.": { classi: 3},
-"Gagliardi C.": { classi: 12},
-"Mancini": { classi: 2},
-"Ornesu D.": { classi: 13},
-"Pes M.": { classi: 4},
-"Sabella": { classi: 10},
 };
 
 function generaAnni() {
@@ -753,9 +816,9 @@ function coloraClasse(cella, annoClasse) {
     cella.style.fontSize = "14px";
 
     if (annoClasse === 1 || annoClasse === 2) {
-        cella.style.color = "#EB549C";
+        cella.style.color = "#0BB328";
     } else {
-        cella.style.color = "#7E1FB5";
+        cella.style.color = "#1479CC";
     }
 }
 
@@ -1366,6 +1429,52 @@ if (numeroClassiQuinte) {
     });
 }
 
+function contaClassi(){
+    const rows = document.querySelectorAll("#tableBody tr");
+    let totaleClassi = 0;
+
+    // per tutte le colonne classi
+    for(let col = 2; col <= 11; col++){
+
+        let ultimaClasse = null; // {num, sez}
+
+        rows.forEach(r => {
+            let cella = r.cells[col];
+            if(!cella) return;
+
+            let testo = cella.textContent.trim();
+            if(testo === "" || testo === "00=0") return;
+
+            // ignora Disp
+            if(testo.startsWith("Disp")) return;
+
+            let match = testo.match(/^(\d+)([A-Z])/);
+            if(!match) return;
+
+            let num = parseInt(match[1]);
+            let sez = match[2];
+
+            // prima classe trovata
+            if(!ultimaClasse){
+                totaleClassi++;
+                ultimaClasse = {num, sez};
+                return;
+            }
+
+            // verifica continuità
+            if(sez === ultimaClasse.sez && num === ultimaClasse.num + 1){
+                // stessa classe → aggiorno e basta
+                ultimaClasse = {num, sez};
+            } else {
+                // NUOVA classe
+                totaleClassi++;
+                ultimaClasse = {num, sez};
+            }
+        });
+    }
+
+    document.getElementById("numeroClassi").textContent = totaleClassi;
+}
 
 function caricaDocente(tipo) {
     let selectId = "";
@@ -1393,7 +1502,7 @@ document.getElementById("annoPensione").textContent = info.pensione || "-";
     aggiornaOreClassiStatiche(docente);
     aggiornaMiniTabella(docente);
     aggiornaAnniLiceo(docente);
-    contaClassi(docente)
+    contaClassi();
     contaClassiQuinte(docente);
     aggiornaOrePerAnno(docente);
     aggiornaRiepilogoOre(docente)

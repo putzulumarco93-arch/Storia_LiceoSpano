@@ -1,10 +1,12 @@
-<!DOCTYPE html> 
-<html>
 <head>
 <title>STORIA LICEO SCIENTIFICO G.SPANO</title>
+
+<!-- Import Google Font elegante -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
 body{
-    font-family: Arial;
+    font-family: 'Merriweather', Georgia, serif; /* font elegante */
     margin:0;
     height:100vh;
 }
@@ -13,6 +15,7 @@ body{
 h1{
     text-align:center;
     padding:20px;
+    font-weight:700;
 }
 
 /* contenitore */
@@ -20,8 +23,22 @@ h1{
     display:flex;
     justify-content:center;
     align-items:center;
-    gap:30px; /* distanza tra elementi */
+    gap:30px;
     height:70vh;
+}
+
+/* Testo indicativo sopra il logo */
+.logo-container{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.logo-indicativo{
+    font-size:14px;
+    color:#555;
+    margin-bottom:8px;
 }
 
 /* pulsanti quadrati */
@@ -34,6 +51,7 @@ button{
     background-color:#2b7cff;
     color:white;
     cursor:pointer;
+    font-family: 'Merriweather', Georgia, serif;
 }
 
 button:hover{
@@ -44,10 +62,49 @@ button:hover{
 img{
     width:150px;
     height:auto;
+    cursor:pointer;
+}
+
+/* Modal */
+.modal {
+    display: none; /* nascosto di default */
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.7);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 50px auto;
+    padding: 20px;
+    border-radius: 15px;
+    width: 80%;
+    max-height: 80%;
+    overflow-y: scroll;
+    text-align: justify;
+    line-height: 1.6;
+    font-family: 'Merriweather', Georgia, serif;
+}
+
+/* Bottone chiudi */
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: black;
 }
 </style>
 </head>
-
 <body>
 
 <h1>Storia del liceo Scientifico G. Spano</h1>
@@ -58,13 +115,84 @@ img{
 Storia delle Classi 
 </button>
 
-<img src="logo.png" alt="Logo scuola">
+<div class="logo-container">
+    <p class="logo-indicativo">Clicca il logo per leggere la storia del Liceo</p>
+    <img id="logo" src="logo.png" alt="Logo scuola">
+</div>
 
 <button onclick="window.location.href='storiadocenti.html'">
 Storia dei Docenti
 </button>
 
 </div>
+
+<!-- MODAL -->
+<div id="myModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+
+<p><strong>La Storia del Liceo Scientifico G. Spano</strong></p>
+
+<p>Il Liceo Scientifico fu istituito a Sassari in applicazione del Regio decreto n° 1054 del 6 maggio 1923 (Riforma Gentile). L’iniziativa per la nuova istituzione scolastico venne assunta dalla Deputazione provinciale e in particolare dal Presidente, avvocato Zirolia, coadiuvato da altri tre membri della Deputazione, gli avvocati Nieddu, Cuggiolu e Berlinguer.</p>
+
+<p>“La Nuova Sardegna” del 9/10 luglio 1923 riportava la motivazione della deliberazione di istituzione del nuovo Liceo in questi termini: “per facilitare ai giovani l’adito ai corsi universitari che diversamente non potrebbero frequentare se non con grave disagio, dato l’isolamento della regione e la distanza che la separa da istituti del genere nel continente”.</p>
+
+<p>La richiesta di istituzione veniva sollecitamente accolta dal governo e nell’ottobre dello stesso anno il nuovo corso di studi aveva inizio. Poiché la legge prevedeva l’istituzione di un solo liceo scientifico per ogni provincia (almeno inizialmente), il nostro istituto fu per cinquant’anni l’unico Liceo Scientifico della provincia di Sassari, che era allora la più grande d’Italia per estensione territoriale, non essendo ancora stata istituita la provincia di Nuoro che nascerà solo nel 1927.</p>
+
+<p>Il nuovo Liceo comprendeva allora quattro anni di corso e vi potevano immediatamente accedere gli studenti del Liceo Classico e dell’Istituto Tecnico che possedevano i requisiti previsti dalla legge.</p>
+
+<p>Il Liceo Scientifico si affiancava così alle altre scuole superiori già esistenti nella provincia, che erano però tutte licei classici, con l’eccezione dell’istituto tecnico che conservava le sezioni agrimensura e commercio-ragioneria e la scuola normale, trasformata con la Riforma Gentile in Istituto Magistrale.</p>
+
+<p>Il Liceo Scientifico sostituiva la sezione fisico-matematica dell’istituto tecnico che veniva soppressa dalla Riforma Gentile e in modo non ben equilibrato tentava di accordare insegnamento scientifico e classico preparando i giovani che intendevano iscriversi nelle facoltà di scienze e di medicina.</p>
+
+<p>È noto che la Riforma Gentile privilegiava il Liceo classico che consentiva l’iscrizione a tutte le facoltà, ma a Sassari il Liceo Azuni prevedeva solo due corsi completi con non più di 350 alunni. Sia l’Istituto tecnico che l’Istituto magistrale non potevano avere più di un corso completo e così il nuovo Liceo scientifico. Considerando anche gli studenti dei licei classici di Tempio, Alghero e Nuoro, la popolazione scolastica degli istituti superiori della provincia non raggiungeva le 1500 unità: troppo pochi per sostenere il compito di farla uscire dalla condizione di sottosviluppo economico, sociale e culturale con rapidità e successo.</p>
+
+<p>Il Liceo Scientifico si impegnò comunque in questa operazione e docenti e studenti si dedicarono con entusiasmo fin dai primi anni per dare all’istituto una fisionomia ben definita di serietà e rigore in concorrenza col più prestigioso liceo Azuni.</p>
+
+<p>Nell’anno scolastico 1923-24 gli alunni iscritti nelle quattro classi del corso furono complessivamente 76: (18 figli di possidenti; 11 di commercianti; 8 di insegnanti; 4 di avvocati; 4 di farmacisti; 4 di impiegati; 3 di industriali; 3 di medici; 3 di ufficiali o sottufficiali; 2 di falegnami; 1 di macchinista ferroviario). La composizione sociale era piuttosto omogenea: erano qui tutti di estrazione medio-borghese. Solo 21 erano sassaresi; 55 provenivano dal resto della provincia. Il Liceo Scientifico si presentava, pertanto, fin dalle origini non come un’istituzione scolastica prettamente sassarese ma espressione dell’intera provincia. Questo carattere sarebbe stato confermato negli anni successivi e non è venuto meno neppure oggi (con le dovute riserve).</p>
+
+<p>Con decreto ministeriale del 6 settembre 1928, su proposta del collegio plenario dei docenti, la nuova scuola veniva intitolata a Giovanni Spano; nasceva così ufficialmente il “Liceo Spano” di Sassari. Nel discorso inaugurale dell’anno scolastico 1928-29 il prof. Giuseppe Chiarini disse che “il nome dato alla scuola ha valore di un simbolo e di un esempio” e intitolando a Giovanni Spano il liceo si intendeva non soltanto rendere onore allo studioso delle antichità sarde, ma anche proporre ai giovani un esempio ammirevole di operosità, di studio e di civili virtù.</p>
+
+<p>Il Liceo scientifico ebbe la sua prima sede a Porta Nuova nei locali situati sull’ala estrema dell’università di fronte al vescovado; questa sistemazione fu sempre considerata infelice, sia per il numero esiguo delle aule sia per la mancanza di locali idonei per contenere i gabinetti di fisica e scienze e la biblioteca. Malgrado le continue richieste dei presidi, solo dopo la seconda guerra mondiale il liceo poté disporre di una sede più idonea con ingresso da piazza Marconi.</p>
+
+<p>La riforma Bottai della scuola media, con l’introduzione della scuola media unificata, favorì l’afflusso degli studenti nel liceo scientifico e si arrivò alla formazione di quasi due corsi interi. Il corso poi da quattro anni fu modificato con l’aggiunta del quinto anno: il confronto con il liceo Azuni si fece più evidente, ma soltanto dopo il 1962 venne completato il secondo corso. Intanto, l’espansione dell’istituto tecnico e soprattutto del corso di ragioneria incominciava a rendere un po’ difficile la coabitazione delle due scuole nello stesso edificio. Con l’introduzione dell’obbligo scolastico fino a 14 anni, la riforma della scuola media che diventava obbligatoria e gratuita e con l’abolizione del latino ebbe inizio, infatti, la scolarizzazione di massa e la popolazione scolastica crebbe impetuosamente per tutto il decennio degli anni sessanta e nei primi anni settanta.</p>
+
+<p>Nel 1958-59 divenne preside del Liceo il prof. Lorenzo Forteleoni che ricoprì
+anche la carica di presidente dell’Amministrazione Provinciale. Fu così avviata la
+costruzione della nuova e definitiva sede del Liceo: durante l’anno scolastico 1965-66
+avvenne il trasferimento da piazza Marconi allo stabile di Via Monte Grappa.
+ Nel 1973 le sezioni arrivarono alla lettera P: ciò comportò notevoli problemi. La
+situazione cambiò quando vennero istituiti il Liceo Scientifico n.2 a Sassari e quelli
+di Alghero, Porto Torres, Ozieri, Tempio ed Olbia. Il nostro Liceo si stabilizzò su sei
+corsi completi fino al 1991. Da quell’anno ebbe inizio una nuova fase di espansione. </p>
+
+<p><strong>Bruno Carta</strong></p>
+    </div>
+</div>
+
+<script>
+// prendi il modal e logo
+var modal = document.getElementById("myModal");
+var logo = document.getElementById("logo");
+var span = document.getElementsByClassName("close")[0];
+
+// quando clicchi sul logo, apri il modal
+logo.onclick = function() {
+    modal.style.display = "block";
+}
+
+// chiudi modal quando clicchi la X
+span.onclick = function() {
+    modal.style.display = "none";
+}
+
+// chiudi modal quando clicchi fuori dalla finestra
+window.onclick = function(event) {
+    if(event.target == modal){
+        modal.style.display = "none";
+    }
+}
+</script>
 
 </body>
 </html>

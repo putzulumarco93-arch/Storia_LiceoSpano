@@ -8,201 +8,115 @@
 
 <title>Storia Docenti Matematica e Fisica</title>
 
-
+<!-- Google Fonts: Merriweather Bold -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&display=swap" rel="stylesheet">
 
 <style>
-
-body{
-
-    font-family: Arial, sans-serif;
-
+/* Font globale: Merriweather Bold */
+body, h1, button, select, table, td, th {
+    font-family: 'Merriweather', serif;
+    font-weight: 700; /* testo più spesso */
     margin:0;
-
-    display:flex;
-
-    flex-direction:column;
-
-    align-items:center;
-
 }
 
-
+body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
 
 h1{ margin-top:20px; }
 
-
-
 .top-controls{ margin:10px; }
 
-
-
 button, select{
-
     padding:6px 10px;
-
     font-size:14px;
-
 }
-
-
 
 .main-square{
-
     width:90vh;
-
     height:90vh;
-
     border:1px solid black;
-
     display:flex;
-
     flex-direction:column;
-
 }
 
-
-
 /* ============================= */
-
 /* PARTE STATICA */
-
 /* ============================= */
-
-
 
 .static-part{
-
     height:35%;
-
     border-bottom:1px solid black;
-
 }
 
 .valore-docente{
-    font-weight:bold;
     font-size:14px !important;
 }
 
 .static-part table{
-
     width:100%;
-
     height:100%;
-
     border-collapse:collapse;
-
     table-layout:fixed;
-
 }
-
-
 
 .static-part tr{
-
     height:calc(100% / 6);
-
 }
-
-
 
 .static-part td{
-
     border:1px solid black;
-
     text-align:center;
-
     font-size:11px;
-
     padding:2px;
-
 }
-
-
 
 /* mini tabella */
-
 .mini-table{
-
     width:100%;
-
     height:100%;
-
     border-collapse:collapse;
-
     table-layout:fixed;
-
 }
-
-
 
 .mini-table td{
-
     border:1px solid black;
-
 }
 
-
-
 /* ============================= */
-
 /* PARTE SCROLLABILE */
-
 /* ============================= */
-
-
 
 .scroll-part{
-
     height:65%;
-
     overflow-y:auto;
-
 }
-
-
 
 .scroll-part table{
-
     width:100%;
-
     border-collapse:collapse;
-
     table-layout:fixed;
-
 }
-
-
 
 .scroll-part td{
-
     border:1px solid black;
-
     text-align:center;
-
     font-size:12px;
-
 }
-
-
 
 /* 12 anni visibili esatti */
-
 .scroll-part tbody tr{
-
     height:calc(100% / 12);
-
 }
 
-.year-col{ width:80px; font-weight:bold; }
-
+.year-col{ width:80px; }
 .small-col{ width:60px; }
-
-
 
 </style>
 
 </head>
-
 
 
 <body>
@@ -396,8 +310,8 @@ const dati = [
 ["1516","Orlacchio A.","M","5","G"],
 ["1516","Canino A.M.","F","2","C"],
 ["1516","Canino A.M.","F","1","G"],
-["1516","Masia R.","F","2","A"],
 ["1516","Masia R.","F","3","A"],
+["1516","Masia R.","F","2","A"],
 ["1516","Masia R.","F","1","D"],
 ["1516","Masia R.","M","5","F"],
 ["1516","Masia R.","M","5","D"],
@@ -1165,6 +1079,7 @@ const dati = [
 
 const datiAnni = {
     "Dambrosio D.": { nascita: 1959, pensione: "2026" },
+ "Masia R.": {pensione: "2026" },
     "Senette G.": { nascita: 1961, pensione: "2028" },
     "Aquino V.": { nascita: 1965, pensione: "2032" },
     "Fadda B.": { nascita: 1966, pensione: "2033" },
@@ -1186,7 +1101,7 @@ const datiAnni = {
     "Mastino M.": { nascita: 1991, pensione: "2058" },
     "Volpe A.": { nascita: 1971, pensione: "2038" },
     "Orlacchio A.": { nascita: 1963, pensione: "" },
-    "Scotti L.": { nascita: 1958, pensione: "2025" },
+    "Scotti L.": {pensione: "2025" },
     "Cadeddu S.": { nascita: 1974, pensione: "2041" },
     "Cravotta A.": { nascita: 1977, pensione: "2044" },
     "Ursino M.G.": { nascita: 1973, pensione: "2040" }
