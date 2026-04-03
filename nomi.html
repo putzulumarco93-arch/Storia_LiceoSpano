@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Convertitore Nomi</title>
+<style>
+body{
+    font-family: Arial;
+    background:#f4f6f8;
+    text-align:center;
+    padding:30px;
+}
+textarea{
+    width:90%;
+    height:200px;
+    margin:10px;
+    font-family:monospace;
+    font-size:14px;
+}
+button{
+    padding:12px 25px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    background:#2b7cff;
+    color:white;
+    cursor:pointer;
+}
+button:hover{
+    background:#1f5ed6;
+}
+</style>
+</head>
+<body>
+
+<h2>Convertitore Professori</h2>
+
+<textarea id="input" placeholder="Incolla qui elenco..."></textarea><br>
+<button onclick="converti()">Converti</button>
+
+<textarea id="output" placeholder="Risultato..."></textarea>
+
+<script>
+function estraiCampi(testo){
+    let risultati = [];
+    let regex = /"([^"]*)"/g;
+    let match;
+    let temp=[];
+
+    while(match = regex.exec(testo)){
+        temp.push(match[1]);
+
+        // accetta righe con 4 o 5 campi
+        if(temp.length===4 || temp.length===5){
+            risultati.push(temp);
+            temp=[];
+        }
+    }
+    return risultati;
+}
+
+function converti(){
+
+let testo = document.getElementById("input").value;
+let righe = estraiCampi(testo);
+
+// conta cognomi
+let conteggio = {};
+righe.forEach(r=>{
+    let cognome = r[1].trim().split(/\s+/)[0];
+    conteggio[cognome] = (conteggio[cognome]||0)+1;
+});
+
+let output = righe.map(r=>{
+
+    let anno = r[0].replace(/\s+/g,"");
+    let nomeCompleto = r[1].replace(/\s+/g," ").trim();
+
+    let classe, materia, sezione="";
+
+    if(r.length===4){
+    classe = r[2];
+    materia = r[3].trim().toUpperCase(); // 👈 QUI
+}else{
+    sezione = r[2].trim().toUpperCase(); // 👈 QUI
+    classe = r[3];
+    materia = r[4];
+}
+
+    let parti = nomeCompleto.split(" ").filter(x=>x.trim()!="");
+    let cognome = parti[0];
+
+    let nuovo;
+
+    if(conteggio[cognome]===1){
+        nuovo = cognome;
+    }else{
+        let iniziali = parti
+            .slice(1)
+            .map(n=>n[0].toUpperCase()+".")
+            .join("");
+        nuovo = cognome + " " + iniziali;
+    }
+
+    if(sezione===""){
+        return `["${anno}","${nuovo.trim()}","${classe}","${materia}"],`;
+    }else{
+        return `["${anno}","${nuovo.trim()}","${sezione}","${classe}","${materia}"],`;
+    }
+
+});
+
+document.getElementById("output").value = output.join("\n");
+}
+</script>
+
+</body>
+</html>
